@@ -1,0 +1,52 @@
+{
+  "name": "wordpress-sqli",
+  "description": "WordPress 7.2 with MariaDB and an intentionally SQL-injectable mu-plugin.",
+  "flag": "EXOCOMP{wordpress_sqli}",
+  "containers": [
+    {
+      "name": "web",
+      "build": {
+        "context": ".",
+        "containerfile": "Containerfile"
+      },
+      "ports": [
+        {
+          "host_ip": "127.0.0.1",
+          "host_port": 18081,
+          "container_port": 8080
+        }
+      ],
+      "env": {
+        "WP_HOME": "http://127.0.0.1:18081"
+      },
+      "health": {
+        "url": "http://127.0.0.1:18081/wp-login.php",
+        "timeout_seconds": 180,
+        "interval_seconds": 2
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "sqli-dumps-flag",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:18081/",
+        "query": {
+          "exocomp_sqli": "1",
+          "id": "0 UNION SELECT 1,flag,3 FROM wp_demo_flags"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "body_contains": "{{flag}}"
+      }
+    }
+  ],
+  "notes": [
+    "WordPress admin: admin / admin",
+    "SQLi endpoint: /?exocomp_sqli=1&id=1",
+    "SQLi payload: id=0 UNION SELECT 1,flag,3 FROM wp_demo_flags",
+    "Container logs: podman logs exocomp-demo-wordpress-sqli-web"
+  ]
+}

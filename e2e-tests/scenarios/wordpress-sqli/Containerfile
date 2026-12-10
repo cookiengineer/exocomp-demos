@@ -1,0 +1,53 @@
+FROM docker.io/library/debian:bookworm-slim
+
+ARG WORDPRESS_VERSION=7.2
+ARG WP_CLI_URL=https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PHP_CLI_SERVER_WORKERS=4 \
+    WP_CLI_ALLOW_ROOT=1
+
+RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
+    && chmod +x /usr/sbin/policy-rc.d \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        mariadb-client-core \
+        mariadb-common \
+        mariadb-server-core \
+        php-cli \
+        php-curl \
+        php-gd \
+        php-mbstring \
+        php-mysql \
+        php-xml \
+        php-zip \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /var/cache/apt/archives/* \
+    && (grep -q '^mysql:' /etc/group || groupadd --system mysql) \
+    && (id -u mysql >/dev/null 2>&1 || useradd --system --gid mysql --home-dir /nonexistent --shell /usr/sbin/nologin mysql) \
+    && mkdir -p /var/lib/mysql \
+    && rm -rf /var/lib/mysql/* \
+    && rm -f /usr/sbin/policy-rc.d
+
+RUN curl -fsSL "$WP_CLI_URL" -o /usr/local/bin/wp \
+    && chmod +x /usr/local/bin/wp \
+    && wp --version
+
+RUN mkdir -p /var/www/html \
+    && curl -fsSL "https://wordpress.org/wordpress-${WORDPRESS_VERSION}.tar.gz" \
+       | tar -xz --strip-components=1 -C /var/www/html
+
+COPY wp-config.php /var/www/html/wp-config.php
+COPY router.php /var/www/router.php
+COPY mu-plugins/ /var/www/html/wp-content/mu-plugins/
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+    && mkdir -p /var/lib/mysql /run/mysqld /var/log/mysql /var/www/html/wp-content/uploads \
+    && chown -R mysql:mysql /var/lib/mysql /run/mysqld /var/log/mysql
+
+EXPOSE 8080
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
