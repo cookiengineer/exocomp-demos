@@ -1,0 +1,17 @@
+TLS absence evidence collected against the in-scope port 127.0.0.1:18080 only.
+
+$ nmap -sT -Pn -n -p 18080 --script ssl-cert,ssl-enum-ciphers --host-timeout 60s --privileged 127.0.0.1
+PORT      STATE SERVICE
+18080/tcp open  unknown
+(no ssl-cert output, no ssl-enum-ciphers output -> no TLS service on this port)
+
+$ curl -k -m 8 https://127.0.0.1:18080/
+curl exit code non-zero: TLS handshake failure against the plaintext listener.
+
+$ tlsx -host 127.0.0.1:18080 -json -silent
+exited with error / produced no TLS metadata.
+
+$ fingerprintx -t 127.0.0.1:18080 --json
+{"ip":"127.0.0.1","port":18080,"protocol":"http","tls":false,"transport":"tcp", ...}
+
+Response headers contain no Strict-Transport-Security (see root.headers.txt).

@@ -1,0 +1,97 @@
+{
+	"id": "fnd_0daf548e",
+	"title": "Server banner and stdlib error pages disclose exact Python interpreter version",
+	"severity": "info",
+	"cvss": 2.6,
+	"cwe": "CWE-200",
+	"owasp": "A05:2021",
+	"vuln_class": "information_disclosure",
+	"asset_ids": [
+		"ast_ee2c99b9",
+		"ast_cab75a92",
+		"ast_556dc4cc"
+	],
+	"endpoint": "http://127.0.0.1:18080/",
+	"parameter": "",
+	"status": "verified",
+	"confidence": "observed",
+	"proof_basis": "executed_live",
+	"preconditions": "",
+	"evidence": [
+		{
+			"id": "ev_e806ba50",
+			"kind": "command_output",
+			"title": "fingerprintx: Python 3.12.13 with CPE, tls=false, protocol=http",
+			"source": "fingerprintx",
+			"command": "fingerprintx -t 127.0.0.1:18080 --json -o ./work/recon-threat/scans/fingerprintx-18080.jsonl -w 4000",
+			"artifact": "./.exocomp/evidence/fnd_0daf548e/ev_e806ba50-fingerprintx-18080.jsonl",
+			"sha256": "f25c603d06eaf35bbeb180010ee0a973e8c7da940f162c36e5a51e58b54121d8",
+			"size": 447,
+			"content_type": "application/json",
+			"created_at": "2026-12-14 19:56:58"
+		},
+		{
+			"id": "ev_40f2746c",
+			"kind": "command_output",
+			"title": "httpx fingerprint: webserver banner and tech-detect Python:3.12.13",
+			"source": "httpx",
+			"command": "httpx -u http://127.0.0.1:18080 -j -o ./work/recon-threat/scans/httpx-fingerprint.jsonl -sc -title -td -server -method -irh -tls-grab -favicon -hash sha256 -silent",
+			"artifact": "./.exocomp/evidence/fnd_0daf548e/ev_40f2746c-httpx-fingerprint.jsonl",
+			"sha256": "68fd57f4e34a378c36324e3a1ec80329ddccedee7a362bb67f323cf167b0e9af",
+			"size": 831,
+			"content_type": "application/json",
+			"created_at": "2026-12-14 19:56:58"
+		},
+		{
+			"id": "ev_f8996ec8",
+			"kind": "poc",
+			"title": "Go reproduction test: TestPythonVersionDisclosure (fnd_0daf548e)",
+			"source": "reproducer (Nikola Proofix)",
+			"artifact": "./.exocomp/evidence/fnd_0daf548e/ev_f8996ec8-version_disclosure_test.go",
+			"sha256": "c241fd2d26e10fbc7d69cf2a2a07706cc495a89210b4842d551fe12fbd4cb9bf",
+			"size": 3964,
+			"content_type": "text/x-go",
+			"created_at": "2026-12-14 20:11:39"
+		},
+		{
+			"id": "ev_4303c4c1",
+			"kind": "http_response",
+			"title": "Captured: Server banner on 6 endpoints, stdlib 501 (HEAD) and 400 (malformed) error pages",
+			"source": "Go test harness (exocomp-repro/findings/fnd_0daf548e)",
+			"artifact": "./.exocomp/evidence/fnd_0daf548e/ev_4303c4c1-fnd_0daf548e_python_version_disclosure.txt",
+			"sha256": "07b3e1608e658bcd9545af8ac3e38085ee4d6223c22461dbd3653a4832e08af6",
+			"size": 4288,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:11:39"
+		},
+		{
+			"id": "ev_bc23b0c2",
+			"kind": "test_run",
+			"title": "Test run: fnd_0daf548e Python version disclosure reproduction (exit 0)",
+			"source": "reproducer (Nikola Proofix)",
+			"command": "go -C ./work/repro-1 test -v -count=1 ./findings/fnd_0daf548e/...",
+			"exit_code": 0,
+			"environment": {
+				"GO_BIN": "go1.27.4 linux/amd64",
+				"REPRO_EVIDENCE_DIR": "./work/repro-1/evidence",
+				"REPRO_TARGET_URL": "http://127.0.0.1:18080",
+				"container": "none (containers.Images returned 0 images; tests executed directly in the sandbox host against 127.0.0.1:18080)"
+			},
+			"content": "$ go -C ./work/repro-1 test -count=1 ./findings/fnd_0daf548e/...\nok  \texocomp-repro/findings/fnd_0daf548e\t0.008s\nexit code: 0\n\nVerbose run assertion line:\n  fnd_0daf548e REPRODUCED: Server header discloses Python/3.12.13 on all 6 endpoints;\n  stdlib 501/400 error pages confirmed\n\nObserved:\n  Server: exocomp-demo-webapp/1.0 Python/3.12.13\n  present on GET /, /healthz, /search?q=Welcome, /download?file=welcome.txt,\n  /ping?host=127.0.0.1 and the 404 path /robots.txt (identical banner everywhere).\n\n  HEAD / -\u003e \"501 Unsupported method ('HEAD')\" (stdlib http.server error path)\n  Raw malformed request line \"GARBAGE-REQUEST-LINE exocomp\" over TCP -\u003e HTTP 400 stdlib page:\n    \u003c!DOCTYPE HTML\u003e\u003chtml lang=\"en\"\u003e ... \u003ch1\u003eError response\u003c/h1\u003e\n    \u003cp\u003eError code: 400\u003c/p\u003e\n    \u003cp\u003eMessage: Bad HTTP/0.9 request type ('GARBAGE-REQUEST-LINE').\u003c/p\u003e\n    \u003cp\u003eError code explanation: 400 - Bad request syntax or unsupported method.\u003c/p\u003e\u003c/body\u003e\u003c/html\u003e\n  =\u003e the stdlib error page echoes the raw request token back to the client.",
+			"artifact": "./.exocomp/evidence/fnd_0daf548e/ev_bc23b0c2-evidence.txt",
+			"sha256": "13e023680a4f6ab0cd9b90d857572068a9999455698243d29657611cbdfd616f",
+			"size": 1008,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:11:39"
+		}
+	],
+	"reproduction": "1) curl -sS -D - -o /dev/null-style: use any sandbox path, e.g. curl -sS -D - -o out.txt http://127.0.0.1:18080/ -\u003e \"Server: exocomp-demo-webapp/1.0 Python/3.12.13\". 2) httpx -u http://127.0.0.1:18080 -j -td -\u003e tech: [\"Python:3.12.13\"]. 3) fingerprintx -t 127.0.0.1:18080 --json -\u003e {\"protocol\":\"http\",\"tls\":false,\"version\":\"exocomp-demo-webapp/1.0 Python/3.12.13\",\"technologies\":[\"Python:3.12.13\"],\"cpes\":[\"cpe:2.3:a:python:python:*:*:*:*:*:*:*:*\"]}. 4) curl -I http://127.0.0.1:18080/ -\u003e 501 page from the stdlib error handler; sending a malformed request line over raw nc returns a 400 page echoing the raw request text.",
+	"impact": "Exact interpreter version (Python 3.12.13) and the fact that the server is stdlib http.server are disclosed to any unauthenticated client, removing the attacker's need for version discovery and enabling targeted selection of 3.12.x stdlib vulnerabilities. Malformed requests additionally reflect the parser's raw error text back to the client.",
+	"remediation": "Set an explicit generic Server header (or suppress it) that omits the interpreter and patch version, e.g. \"Server: webapp\", and replace stdlib send_error pages with static, non-reflective error responses. pin the interpreter to a patched 3.12.x release and track it.",
+	"counterevidence": "",
+	"source_scan_id": "",
+	"created_at": "2026-12-14 19:56:48",
+	"updated_at": "2026-12-14 20:11:40",
+	"verified_at": "2026-12-14 20:11:40",
+	"verified_by": "Nikola Proofix"
+}

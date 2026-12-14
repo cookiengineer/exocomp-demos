@@ -1,0 +1,5 @@
+=== RUN   TestPathDisclosure
+    info_disclosure_test.go:19: Path disclosure confirmed: "Cannot read nonexistent.txt: [Errno 2] No such file or directory: '/app/files/nonexistent.txt'\n"
+--- PASS: TestPathDisclosure (0.00s)
+PASS
+ok  	reproducer/poc	0.003s

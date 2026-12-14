@@ -1,0 +1,11 @@
+=== GET /download with traversal-style nonexistent probe (read-only) ===
+REQUEST: GET /download?file=..%2F..%2Fnonexistent-probe-xyz.txt
+STATUS: 404 Not Found
+CONTENT-TYPE: text/plain; charset=utf-8
+CONTENT-LENGTH: 127
+BODY (127 bytes):
+Cannot read ../../nonexistent-probe-xyz.txt: [Errno 2] No such file or directory: '/app/files/../../nonexistent-probe-xyz.txt'
+
+
+NOTE: Disclosed absolute path segment: '/app/files/' (reveals BASE_DIR=/app and FILES_DIR=/app/files). Endpoint unauthenticated; read-only GET.
+

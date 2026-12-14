@@ -1,0 +1,22 @@
+HTTP/1.0 200 OK
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Date: Mon, 14 Dec 2026 18:55:09 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 451
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Search</title>
+  <style>
+    body { font-family: sans-serif; max-width: 54rem; margin: 2rem auto; line-height: 1.5; }
+    input, textarea, button { display: block; margin: 0.35rem 0; }
+    textarea, input { width: 100%; }
+    li { margin: 0.35rem 0; }
+  </style>
+</head>
+<body>
+<h1>Search</h1><ul><li>#1 <strong>Welcome</strong>: This is a demo note.</li></ul>
+</body>
+</html>

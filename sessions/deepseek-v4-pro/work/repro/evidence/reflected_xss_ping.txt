@@ -1,0 +1,8 @@
+GET http://127.0.0.1:18080/ping?host=%3Cscript%3Ealert%281%29%3C%2Fscript%3E
+Status: 200
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Date: Mon, 14 Dec 2026 11:12:46 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 41
+
+/bin/sh: 1: Syntax error: "(" unexpected

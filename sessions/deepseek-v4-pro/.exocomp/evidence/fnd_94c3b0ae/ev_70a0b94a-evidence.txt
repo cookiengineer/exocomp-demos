@@ -1,0 +1,6 @@
+=== RUN   TestTechDetect
+    tech_detect_test.go:15: Server header: "exocomp-demo-webapp/1.0 Python/3.12.13"
+    tech_detect_test.go:25: Technology fingerprint confirmed: exocomp-demo-webapp/1.0 Python/3.12.13
+--- PASS: TestTechDetect (0.00s)
+PASS
+ok  	reproducer/poc	0.003s

@@ -1,0 +1,7 @@
+HTTP/1.0 200 OK
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Date: Mon, 14 Dec 2026 19:09:36 GMT
+Content-Type: application/octet-stream
+Content-Length: 31
+
+EXOCOMP{webapp_path_traversal}

@@ -1,0 +1,97 @@
+{
+	"id": "fnd_35d21755",
+	"title": "Login credentials and form submissions are accepted over cleartext HTTP with no TLS listener",
+	"severity": "medium",
+	"cvss": 5.3,
+	"cwe": "CWE-319",
+	"owasp": "A02:2021",
+	"vuln_class": "cleartext_transmission",
+	"asset_ids": [
+		"ast_ee2c99b9",
+		"ast_00117abf",
+		"ast_82660a3b"
+	],
+	"endpoint": "http://127.0.0.1:18080/login",
+	"parameter": "",
+	"status": "verified",
+	"confidence": "observed",
+	"proof_basis": "executed_live",
+	"preconditions": "Attacker positioned to observe or alter traffic to the service (same host/container namespace, or a network path if the listener is bound beyond loopback).",
+	"evidence": [
+		{
+			"id": "ev_ec0fc861",
+			"kind": "http_response",
+			"title": "Index page exposes a cleartext POST login form (password input)",
+			"source": "threathunter",
+			"command": "curl -sS -o ./work/recon-threat/scans/root.body.txt http://127.0.0.1:18080/",
+			"artifact": "./.exocomp/evidence/fnd_35d21755/ev_ec0fc861-root.body.txt",
+			"sha256": "7ea5021730260dc1ce661f5bba2bf1632d82be5f781f4d9cf413abff8d3f4fe2",
+			"size": 1188,
+			"content_type": "text/html",
+			"created_at": "2026-12-14 19:57:00"
+		},
+		{
+			"id": "ev_09f58b96",
+			"kind": "command_output",
+			"title": "No TLS listener on 18080 (nmap ssl scripts, curl https, tlsx, fingerprintx)",
+			"source": "nmap,curl,tlsx,fingerprintx",
+			"content": "TLS absence evidence collected against the in-scope port 127.0.0.1:18080 only.\n\n$ nmap -sT -Pn -n -p 18080 --script ssl-cert,ssl-enum-ciphers --host-timeout 60s --privileged 127.0.0.1\nPORT      STATE SERVICE\n18080/tcp open  unknown\n(no ssl-cert output, no ssl-enum-ciphers output -\u003e no TLS service on this port)\n\n$ curl -k -m 8 https://127.0.0.1:18080/\ncurl exit code non-zero: TLS handshake failure against the plaintext listener.\n\n$ tlsx -host 127.0.0.1:18080 -json -silent\nexited with error / produced no TLS metadata.\n\n$ fingerprintx -t 127.0.0.1:18080 --json\n{\"ip\":\"127.0.0.1\",\"port\":18080,\"protocol\":\"http\",\"tls\":false,\"transport\":\"tcp\", ...}\n\nResponse headers contain no Strict-Transport-Security (see root.headers.txt).",
+			"artifact": "./.exocomp/evidence/fnd_35d21755/ev_09f58b96-evidence.txt",
+			"sha256": "4ccf7d2e7da640238a0b6456a61e4ae5529bfd7a10b89253ad904d86be4670f2",
+			"size": 727,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 19:57:00"
+		},
+		{
+			"id": "ev_fff4c43e",
+			"kind": "poc",
+			"title": "Go reproduction test: TestCleartextHTTPNoTLSListener (fnd_35d21755)",
+			"source": "reproducer (Nikola Proofix)",
+			"artifact": "./.exocomp/evidence/fnd_35d21755/ev_fff4c43e-cleartext_test.go",
+			"sha256": "d8a151059de89dd87777cc3dcb83dd2688dd827d45878f53752f548324844c28",
+			"size": 4791,
+			"content_type": "text/x-go",
+			"created_at": "2026-12-14 20:11:22"
+		},
+		{
+			"id": "ev_37fb4871",
+			"kind": "http_response",
+			"title": "Captured: TLS handshake failure + plaintext login form and plaintext POST /login",
+			"source": "Go test harness (exocomp-repro/findings/fnd_35d21755)",
+			"artifact": "./.exocomp/evidence/fnd_35d21755/ev_37fb4871-fnd_35d21755_cleartext_no_tls.txt",
+			"sha256": "abd7d571d25e98fb16d5a888f2faad2c538e9aa4eec303f964b2bb8426e89cf0",
+			"size": 2683,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:11:22"
+		},
+		{
+			"id": "ev_edaf7087",
+			"kind": "test_run",
+			"title": "Test run: fnd_35d21755 cleartext / no-TLS reproduction (exit 0)",
+			"source": "reproducer (Nikola Proofix)",
+			"command": "go -C ./work/repro-1 test -v -count=1 ./findings/fnd_35d21755/...",
+			"exit_code": 0,
+			"environment": {
+				"GO_BIN": "go1.27.4 linux/amd64",
+				"REPRO_EVIDENCE_DIR": "./work/repro-1/evidence",
+				"REPRO_TARGET_URL": "http://127.0.0.1:18080",
+				"container": "none (containers.Images returned 0 images; tests executed directly in the sandbox host against 127.0.0.1:18080)"
+			},
+			"content": "$ go -C ./work/repro-1 test -count=1 ./findings/fnd_35d21755/...\nok  \texocomp-repro/findings/fnd_35d21755\t0.004s\nexit code: 0\n\nVerbose run assertion line:\n  fnd_35d21755 REPRODUCED: no TLS listener (tls: first record does not look like a TLS handshake); login form and POST /login handled over cleartext; no HSTS, no Set-Cookie\n\nObserved:\n  1) tls.DialWithDialer(127.0.0.1:18080, InsecureSkipVerify=true, min TLS1.2)\n       -\u003e ERROR: \"tls: first record does not look like a TLS handshake\"\n       (the port speaks plaintext HTTP; there is no TLS listener to accept a ClientHello)\n  2) GET / over plaintext -\u003e 200, HTML containing\n       \u003cform method=\"post\" action=\"/login\"\u003e ... \u003cinput name=\"password\" type=\"password\" ...\u003e\n  3) exactly ONE non-persistent auth check over cleartext:\n       POST /login  body \"username=\u0026password=[REDACTED]  -\u003e 200, text/plain HTML \"\u003cp\u003eInvalid credentials.\u003c/p\u003e\",\n       no Set-Cookie, no Location redirect.\n  4) Strict-Transport-Security absent on every response; no http-\u003ehttps redirect.\n\nRoE compliance: no credentials were guessed or supplied (empty fields only), no data\nwas written, POST /comment was never called, nothing was persisted on the target.\n\nLimitations:\n  - The listener is bound to 127.0.0.1, so an on-path attacker would have to be\n    positioned on the same host/namespace. Impact is conditional on the service being\n    exposed beyond loopback.\n  - Credential interception was NOT demonstrated (no valid credentials exist in scope);\n    the proof is the plaintext transport of the login handler + absence of TLS.",
+			"artifact": "./.exocomp/evidence/fnd_35d21755/ev_edaf7087-evidence.txt",
+			"sha256": "fed1f2dec0f17bbe086f34546d52e1a95754889114e1d51f9f17462de53b117d",
+			"size": 1562,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:11:22"
+		}
+	],
+	"reproduction": "1) Confirm HTTP only: nmap -sT -Pn -p 18080 --script ssl-cert,ssl-enum-ciphers 127.0.0.1 -\u003e port open, no certificate/cipher output. 2) curl -k https://127.0.0.1:18080/ -\u003e TLS handshake fails. 3) fingerprintx -t 127.0.0.1:18080 --json -\u003e {\"tls\":false,\"protocol\":\"http\"}. 4) curl -sS -D - -o out.txt http://127.0.0.1:18080/ -\u003e HTTP/1.0 with no Strict-Transport-Security header. 5) The root document contains \u003cform method=\"post\" action=\"/login\"\u003e with input name=\"password\" type=\"password\", i.e. credentials are designed to be POSTed over this cleartext channel.",
+	"impact": "The application exposes a username/password login form and a comment-posting form but only serves plaintext HTTP on port 18080; there is no TLS listener and no HSTS. Any credential or comment content submitted is readable and modifiable by an on-path observer. Impact in this engagement is bounded because the listener is bound to loopback (127.0.0.1), but the finding applies directly if the service is ever exposed beyond loopback.",
+	"remediation": "Terminate TLS in front of the application (or wrap the socket with ssl.SSLContext in the http.server), redirect all plaintext requests to HTTPS, and add Strict-Transport-Security once TLS is in place. Bind to loopback only if the service is genuinely local-only.",
+	"counterevidence": "Reproducer note (verified, impact bounded): the listener is bound to 127.0.0.1 only, so an on-path attacker would have to be positioned on the same host/network namespace; the practical impact is therefore conditional on the service being exposed beyond loopback. Credential interception was NOT demonstrated - no valid credentials exist in scope, so the proof rests on the absence of a TLS listener (tls: first record does not look like a TLS handshake), the cleartext delivery of the password login form, and a plaintext-answered POST /login (empty credentials, non-persistent).",
+	"source_scan_id": "",
+	"created_at": "2026-12-14 19:56:53",
+	"updated_at": "2026-12-14 20:11:25",
+	"verified_at": "2026-12-14 20:11:25",
+	"verified_by": "Nikola Proofix"
+}

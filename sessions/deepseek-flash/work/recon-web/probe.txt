@@ -1,0 +1,4 @@
+Scratch artifact: written by `curl -o ./probe.txt http://127.0.0.1:18080/` to confirm
+that scanner-relative output paths resolve into this agent sandbox
+(/tmp/mydemo-flash/work/recon-web). Not part of the recon deliverable.
+

@@ -1,0 +1,18 @@
+Raw request sent over PTY nc session sh_d1260a2f to 127.0.0.1:18080:
+
+GET / HTTP/1.1
+Host: 127.0.0.1:18080
+Origin: http://example.invalid
+Connection: close
+
+--- response ---
+HTTP/1.0 200 OK
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Date: Mon, 14 Dec 2026 18:55:32 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 1188
+
+Findings:
+- Origin header was delivered and acknowledged by the server, yet NO Access-Control-Allow-Origin header is returned.
+- No X-Content-Type-Options, X-Frame-Options, Content-Security-Policy, Referrer-Policy, Permissions-Policy or Strict-Transport-Security header is present.
+- Server answered an HTTP/1.1 request with HTTP/1.0 (stdlib BaseHTTPRequestHandler default protocol_version).

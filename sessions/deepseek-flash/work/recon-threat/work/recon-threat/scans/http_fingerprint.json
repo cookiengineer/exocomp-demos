@@ -1,0 +1,87 @@
+{
+  "target": "http://127.0.0.1:18080",
+  "captured_at": "2026-12-14T18:54Z",
+  "web_server": {
+    "server_header": "exocomp-demo-webapp/1.0 Python/3.12.13",
+    "implementation": "Python stdlib http.server (BaseHTTPRequestHandler / send_error)",
+    "implementation_evidence": [
+      "HTTP/1.0 response even for HTTP/1.1 requests (BaseHTTPRequestHandler default protocol_version)",
+      "Server header layout '<server_version> <sys_version>'",
+      "501 body: 'Error code: 501 / Message: Unsupported method (OPTIONS).' - stdlib send_error template",
+      "400 body echoes raw request line: \"Bad request syntax ('...')\"",
+      "Connection: close emitted on error responses"
+    ],
+    "framework": "none identified (no X-Powered-By, no Werkzeug/Flask, no Django, no Express, no session cookies)"
+  },
+  "technology_stack": {
+    "language": "Python",
+    "language_version": "3.12.13",
+    "cpe": "cpe:2.3:a:python:python:*:*:*:*:*:*:*:*",
+    "application": "exocomp-demo-webapp 1.0 (custom, self-declared intentionally vulnerable demo)",
+    "database": "none observed",
+    "detected_by": ["curl", "httpx -td", "fingerprintx", "nmap -sV banner match"]
+  },
+  "transport": {
+    "scheme": "http",
+    "http_version": "HTTP/1.0",
+    "tls": false,
+    "tls_evidence": "tlsx no result; nmap ssl-cert/ssl-enum-ciphers no output; curl https handshake failure; fingerprintx tls=false",
+    "keep_alive": "not advertised (no Connection header on 200 responses; Connection: close on errors)",
+    "hsts": false
+  },
+  "headers": {
+    "present": {
+      "Server": "exocomp-demo-webapp/1.0 Python/3.12.13",
+      "Date": "dynamic",
+      "Content-Type": "text/html; charset=utf-8 | text/plain; charset=utf-8 | application/octet-stream",
+      "Content-Length": "varies (3 / 10 / 48 / 395 / 451 / 1188 / 360 / 481)"
+    },
+    "absent_security_headers": [
+      "X-Content-Type-Options",
+      "X-Frame-Options",
+      "Content-Security-Policy",
+      "Referrer-Policy",
+      "Permissions-Policy",
+      "Strict-Transport-Security"
+    ],
+    "cors": {
+      "access_control_allow_origin": null,
+      "origin_header_reflected": false,
+      "probe": "GET / with 'Origin: http://example.invalid' over raw nc -> 200, no ACAO header"
+    },
+    "cookies_issued": "none observed (no Set-Cookie on any response, including POST /login)"
+  },
+  "status_codes": {
+    "200": ["/", "/healthz", "/search?q=Welcome", "/download?file=welcome.txt", "/ping?host=127.0.0.1", "POST /login"],
+    "400": ["malformed request line (stdlib error page, echoes request text)"],
+    "404": ["/robots.txt", "/favicon.ico", "/.env", "/.git/HEAD", "/sitemap.xml", "GET /login", "GET /comment", "all 66 other enumerated paths"],
+    "501": ["HEAD /", "OPTIONS /", "PUT /", "DELETE /", "TRACE / (stdlib 'Unsupported method' page, no Allow header)"]
+  },
+  "endpoints": [
+    {"path": "/", "method": "GET", "status": 200, "content_type": "text/html", "length": 1188, "title": "Vulnerable Webapp"},
+    {"path": "/healthz", "method": "GET", "status": 200, "content_type": "text/plain", "length": 3, "body": "ok", "discovery": "ffuf"},
+    {"path": "/search", "method": "GET", "status": 200, "params": ["q"], "content_type": "text/html", "length": 451},
+    {"path": "/download", "method": "GET", "status": 200, "params": ["file"], "content_type": "application/octet-stream", "length": 48},
+    {"path": "/ping", "method": "GET", "status": 200, "params": ["host"], "content_type": "text/plain", "length": 10},
+    {"path": "/login", "method": "POST", "status": 200, "params": ["username", "password"], "content_type": "text/plain", "length": 395},
+    {"path": "/comment", "method": "POST", "status": "not exercised", "params": ["author", "body"]}
+  ],
+  "metadata_paths_checked": {
+    "found": ["/healthz"],
+    "not_found": ["robots.txt", "sitemap.xml", "favicon.ico", "security.txt", ".well-known/security.txt", ".git/HEAD", ".git/config", ".env", "server-status", "server-info", "metrics", "api", "api/v1", "admin", "backup", "uploads", "debug", "app.py", "main.py", "server.py", "requirements.txt", "Dockerfile"]
+  },
+  "cve_intel": {
+    "tool": "vulnx v2.0.2",
+    "cpython_product_query": "no results ('No results found for query: cpython')",
+    "python_product_query": "152 entries for vendor python / product python (e.g. CVE-2026-15308 html.parser DoS CVSS 7.5, CVE-2026-3087 shutil.unpack_archive path traversal CVSS 7.5, CVE-2026-4360 tarfile, CVE-2026-0864 configparser)",
+    "version_pinning": "not possible via the vulnx query API; none of the returned CVEs could be tied to the observed 3.12.13 build",
+    "conclusion": "no CVE claimed against this target"
+  },
+  "unvalidated_attack_surface": [
+    {"endpoint": "/search", "param": "q", "candidate_classes": ["sqli", "xss"], "tested": "baseline value only (q=Welcome)"},
+    {"endpoint": "/download", "param": "file", "candidate_classes": ["path_traversal", "arbitrary_file_read"], "tested": "baseline value only (file=welcome.txt)"},
+    {"endpoint": "/ping", "param": "host", "candidate_classes": ["os_command_injection"], "tested": "baseline value only (host=127.0.0.1)"},
+    {"endpoint": "/comment", "param": "author,body", "candidate_classes": ["stored_xss"], "tested": "not posted (would write application state)"}
+  ]
+}
+

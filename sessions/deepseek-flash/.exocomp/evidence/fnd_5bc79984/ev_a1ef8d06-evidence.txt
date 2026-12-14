@@ -1,0 +1,11 @@
+$ go -C ./work/repro-2 test -v -count=1 ./findings/fnd_5bc79984/
+=== RUN   TestDefaultCredentials
+--- PASS: TestDefaultCredentials (0.00s)
+PASS
+ok  	exocomp-repro-2/findings/fnd_5bc79984	0.005s
+exit code: 0
+
+Single login request (exactly one POST /login):
+  POST /login username="admin" password="admin" -> HTTP 200 "Welcome, admin (admin)."
+Source basis: exported app-source.py init_db() contains (1, "admin", "admin", "admin") and (2, "alice", "wonderland", "user").
+No brute-force, no second attempt.

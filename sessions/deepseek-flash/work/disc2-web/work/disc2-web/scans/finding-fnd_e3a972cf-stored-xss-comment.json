@@ -1,0 +1,52 @@
+{
+	"id": "fnd_e3a972cf",
+	"title": "Stored XSS: comment body is rendered unescaped on the index page (source-confirmed, write not executed)",
+	"severity": "medium",
+	"cvss": 6.1,
+	"cwe": "CWE-79",
+	"owasp": "A03:2021",
+	"vuln_class": "xss",
+	"asset_ids": [
+		"ast_dda22487",
+		"ast_2b789ffb",
+		"ast_0f9c182f"
+	],
+	"endpoint": "http://127.0.0.1:18080/comment",
+	"parameter": "body",
+	"status": "candidate",
+	"confidence": "unverified",
+	"proof_basis": "static_unexecuted",
+	"preconditions": "Requires a single authorized POST to /comment to insert the payload. This precondition could NOT be satisfied during this engagement because data writes were prohibited by the rules of engagement, so the finding is unverified by dynamic PoC and must be validated by the reproducer.",
+	"evidence": [
+		{
+			"id": "ev_bf091d3a",
+			"kind": "poc",
+			"title": "Sink/storage analysis: body emitted raw into text/html on /, author escaped",
+			"source": "webscanner",
+			"artifact": "./.exocomp/evidence/fnd_e3a972cf/ev_bf091d3a-ev-stored-xss-source-sink.txt",
+			"sha256": "ee66b053f87fb0ae6b394dc604207dcbe0d2c3f45de1df0b2e46787c5152d0ad",
+			"size": 3193,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:10:50"
+		},
+		{
+			"id": "ev_4128595f",
+			"kind": "artifact",
+			"title": "Full application source as retrieved read-only via /download traversal",
+			"source": "webscanner",
+			"artifact": "./.exocomp/evidence/fnd_e3a972cf/ev_4128595f-dl-server.py.txt",
+			"sha256": "654a5755a201fa237fd5dd34dd52839501d825023fd1a86eba5288b107ecf8dc",
+			"size": 9910,
+			"content_type": "text/x-python",
+			"created_at": "2026-12-14 20:10:50"
+		}
+	],
+	"reproduction": "SOURCE-ONLY - the write step was NOT executed (no data writes permitted).\n\nPreconditions: explicit human authorization for one POST to /comment.\n\n1) Confirm the sink (read-only):\n   curl -sS 'http://127.0.0.1:18080/download?file=/app/server.py'\n   handle_index() builds the comment list as:\n     f\"\u003cli\u003e\u003cstrong\u003e{html.escape(row['author'])}\u003c/strong\u003e: {row['body']}\u003c/li\u003e\"\n   -\u003e author escaped, body raw; the page is served with Content-Type: text/html.\n\n2) Confirm the storage path (read-only source review):\n   do_POST /comment -\u003e handle_comment(form.get(\"author\",\"anonymous\"), form.get(\"body\",\"\"))\n   -\u003e parameterised INSERT with the verbatim body; no authentication, no CSRF token.\n\n3) Confirm the rendering context (read-only):\n   curl -sS 'http://127.0.0.1:18080/'\n   -\u003e \u003cul\u003e\u003cli\u003e\u003cstrong\u003edemo\u003c/strong\u003e: Hello from the demo webapp.\u003c/li\u003e\u003c/ul\u003e\n\n4) Expected confirmation step for the reproducer (ONLY with a write authorization):\n   curl -sS -i -X POST --data-urlencode 'author=probe' --data-urlencode 'body=\u003cb\u003eRSXMARKER123\u003c/b\u003e' http://127.0.0.1:18080/comment\n   curl -sS 'http://127.0.0.1:18080/'    # literal \u003cb\u003eRSXMARKER123\u003c/b\u003e in the HTML =\u003e stored XSS confirmed",
+	"impact": "An unauthenticated attacker can store arbitrary HTML/JavaScript that is then rendered unescaped inside the comment list of the index page \"/\" for every visitor. The author field is escaped but the body field is not, and there is no authentication, no CSRF token and no sanitisation on POST /comment, so the payload persists in the SQLite comments table until it is removed. A victim visiting \"/\" executes the attacker's script in the application origin, enabling defacement, phishing and any action the application allows. Compromise is persistent across sessions and restarts of the visitor.",
+	"remediation": "",
+	"counterevidence": "NOT dynamically validated: the human explicitly declined all data writes to the target, so POST /comment was never issued and no payload was ever stored. The finding rests on the disclosed source plus the observed rendering context of \"/\". Also note the application issues no session cookies and stores no authentication state, so classic session-theft impact does not apply; realistic impact is script execution in any visitor's browser context for this origin (defacement, drive-by actions, credential phishing on this origin).",
+	"source_scan_id": "disc2-web-source-review",
+	"created_at": "2026-12-14 20:10:49",
+	"updated_at": "2026-12-14 20:10:50",
+	"verified_at": "0001-01-01 00:00:00"
+}

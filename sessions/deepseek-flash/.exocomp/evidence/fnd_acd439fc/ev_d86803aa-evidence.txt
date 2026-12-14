@@ -1,0 +1,16 @@
+$ go -C ./work/repro-1 test -count=1 ./findings/fnd_acd439fc/...
+ok  	exocomp-repro/findings/fnd_acd439fc	0.004s
+exit code: 0
+
+Verbose run assertion lines:
+  nuclei matcher reproduced: Server header = "exocomp-demo-webapp/1.0 Python/3.12.13"
+  VERDICT: false_positive as a vulnerability finding - tech detection is reconnaissance;
+  the version-disclosure aspect is verified under fnd_0daf548e
+
+Observed: GET / -> 200, Server: exocomp-demo-webapp/1.0 Python/3.12.13 -> the nuclei
+"python" matcher (Wappalyzer tech-detect) matches on the response header.
+
+Why this is NOT a vulnerability: technology fingerprinting is reconnaissance output
+(CVSS 0.0, no CWE/OWASP mapping). The only security-relevant consequence - disclosure of the
+exact interpreter patch version - is already tracked and verified under fnd_0daf548e. No CVE
+can be mapped to this custom build (existing facts fct_2e5c5695, fct_9430186a).

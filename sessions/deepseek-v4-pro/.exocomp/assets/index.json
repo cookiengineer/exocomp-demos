@@ -1,0 +1,403 @@
+[
+	{
+		"id": "ast_e3fe0a9f",
+		"type": "endpoint",
+		"value": "/comment",
+		"url": "http://127.0.0.1:18080/comment",
+		"endpoint": "/comment",
+		"props": {
+			"method": "POST",
+			"params": "author,body"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:02:36",
+		"last_seen": "2026-12-14 12:08:58",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_b1c48d16",
+		"type": "endpoint",
+		"value": "/download",
+		"url": "http://127.0.0.1:18080/download?file=welcome.txt",
+		"endpoint": "/download",
+		"props": {
+			"method": "GET",
+			"params": "file"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:02:36",
+		"last_seen": "2026-12-14 12:08:58",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_f45e39e0",
+		"type": "endpoint",
+		"value": "/login",
+		"url": "http://127.0.0.1:18080/login",
+		"endpoint": "/login",
+		"props": {
+			"method": "POST",
+			"params": "username,password"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:02:36",
+		"last_seen": "2026-12-14 12:08:58",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_fab43721",
+		"type": "endpoint",
+		"value": "/ping",
+		"url": "http://127.0.0.1:18080/ping?host=127.0.0.1",
+		"endpoint": "/ping",
+		"props": {
+			"method": "GET",
+			"params": "host"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:02:36",
+		"last_seen": "2026-12-14 12:08:58",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_d70ba185",
+		"type": "endpoint",
+		"value": "/search",
+		"url": "http://127.0.0.1:18080/search?q=Welcome",
+		"endpoint": "/search",
+		"props": {
+			"method": "GET",
+			"params": "q"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:02:36",
+		"last_seen": "2026-12-14 12:08:58",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_eb1adc83",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/",
+		"endpoint": "http://127.0.0.1:18080/",
+		"props": {
+			"content_length": "1188",
+			"content_type": "text/html; charset=utf-8",
+			"duration_ms": "1",
+			"input.FFUFHASH": "d0eec53",
+			"lines": "38",
+			"method": "GET",
+			"status_code": "200",
+			"words": "118"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:03:26",
+		"last_seen": "2026-12-14 12:06:56",
+		"in_scope": true,
+		"tested": false
+	},
+	{
+		"id": "ast_7323d14a",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/download",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/download",
+		"endpoint": "http://127.0.0.1:18080/download",
+		"props": {
+			"content_length": "48",
+			"content_type": "application/octet-stream",
+			"duration_ms": "1007",
+			"input.FFUFHASH": "d0eec11",
+			"input.FUZZ": "download",
+			"lines": "2",
+			"status_code": "200",
+			"words": "6"
+		},
+		"source": "ffuf",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:06:56",
+		"last_seen": "2026-12-14 12:06:56",
+		"in_scope": true,
+		"tested": false
+	},
+	{
+		"id": "ast_d184b00c",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/download?file=welcome.txt",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/download?file=welcome.txt",
+		"endpoint": "http://127.0.0.1:18080/download?file=welcome.txt",
+		"props": {
+			"method": "GET",
+			"status_code": "200",
+			"tag": "a"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:03:26",
+		"last_seen": "2026-12-14 12:03:26",
+		"in_scope": true,
+		"tested": false
+	},
+	{
+		"id": "ast_c1d66a84",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/healthz",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/healthz",
+		"endpoint": "http://127.0.0.1:18080/healthz",
+		"props": {
+			"content_length": "3",
+			"content_type": "text/plain; charset=utf-8",
+			"duration_ms": "6",
+			"input.FFUFHASH": "d0eec24",
+			"input.FUZZ": "healthz",
+			"lines": "2",
+			"status_code": "200",
+			"words": "1"
+		},
+		"source": "ffuf",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:06:56",
+		"last_seen": "2026-12-14 12:08:58",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_e358b1b6",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/login",
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:18:15",
+		"last_seen": "2026-12-14 12:19:48",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_a005e1e9",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/ping",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/ping",
+		"endpoint": "http://127.0.0.1:18080/ping",
+		"props": {
+			"content_length": "10",
+			"content_type": "text/plain; charset=utf-8",
+			"duration_ms": "6",
+			"input.FFUFHASH": "d0eec13",
+			"input.FUZZ": "ping",
+			"lines": "2",
+			"status_code": "200",
+			"words": "1"
+		},
+		"source": "ffuf",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:06:56",
+		"last_seen": "2026-12-14 12:19:48",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_6253899f",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/ping?host=127.0.0.1",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/ping?host=127.0.0.1",
+		"endpoint": "http://127.0.0.1:18080/ping?host=127.0.0.1",
+		"props": {
+			"method": "GET",
+			"status_code": "200",
+			"tag": "a"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:03:26",
+		"last_seen": "2026-12-14 12:03:26",
+		"in_scope": true,
+		"tested": false
+	},
+	{
+		"id": "ast_e5422e5b",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/search",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/search",
+		"endpoint": "http://127.0.0.1:18080/search",
+		"props": {
+			"content_length": "507",
+			"content_type": "text/html; charset=utf-8",
+			"duration_ms": "1215",
+			"input.FFUFHASH": "d0eec10",
+			"input.FUZZ": "search",
+			"lines": "17",
+			"status_code": "200",
+			"words": "69"
+		},
+		"source": "ffuf",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:06:56",
+		"last_seen": "2026-12-14 12:06:56",
+		"in_scope": true,
+		"tested": false
+	},
+	{
+		"id": "ast_d049cab2",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/search?q=Welcome",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/search?q=Welcome",
+		"endpoint": "http://127.0.0.1:18080/search?q=Welcome",
+		"props": {
+			"method": "GET",
+			"status_code": "200",
+			"tag": "a"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:03:26",
+		"last_seen": "2026-12-14 12:03:26",
+		"in_scope": true,
+		"tested": false
+	},
+	{
+		"id": "ast_7d001bbb",
+		"type": "ip",
+		"value": "127.0.0.1",
+		"source": "intake",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:00:15",
+		"last_seen": "2026-12-14 12:07:46",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"in-scope",
+			"loopback"
+		]
+	},
+	{
+		"id": "ast_0414725d",
+		"type": "port",
+		"value": "18080",
+		"parent_id": "ast_7d001bbb",
+		"ip": "127.0.0.1",
+		"props": {
+			"protocol": "tcp",
+			"service": "http",
+			"state": "open"
+		},
+		"source": "intake",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:00:15",
+		"last_seen": "2026-12-14 12:07:46",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_616e9ae3",
+		"type": "service",
+		"value": "http",
+		"parent_id": "ast_7d001bbb",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"technology": [
+			"Python:3.12.13"
+		],
+		"props": {
+			"banner": "exocomp-demo-webapp/1.0 Python/3.12.13"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:05:39",
+		"last_seen": "2026-12-14 12:07:46",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_ceae2098",
+		"type": "technology",
+		"value": "Python:3.12.13",
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:05:39",
+		"last_seen": "2026-12-14 12:05:39",
+		"in_scope": true,
+		"tested": false
+	},
+	{
+		"id": "ast_496c2920",
+		"type": "technology",
+		"value": "exocomp-demo-webapp/1.0",
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:05:39",
+		"last_seen": "2026-12-14 12:05:39",
+		"in_scope": true,
+		"tested": false
+	},
+	{
+		"id": "ast_edcd9309",
+		"type": "url",
+		"value": "http://127.0.0.1:18080",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"props": {
+			"content_type": "text/html; charset=utf-8",
+			"title": "Vulnerable Webapp",
+			"webserver": "exocomp-demo-webapp/1.0 Python/3.12.13"
+		},
+		"source": "intake",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:00:15",
+		"last_seen": "2026-12-14 12:19:48",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"container",
+			"in-scope",
+			"webapp"
+		]
+	},
+	{
+		"id": "ast_c71703b3",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/",
+		"endpoint": "http://127.0.0.1:18080/",
+		"technology": [
+			"Python/3.12.13",
+			"Python:3.12.13",
+			"exocomp-demo-webapp/1.0"
+		],
+		"props": {
+			"scheme": "http",
+			"status_code": "200",
+			"title": "Vulnerable Webapp",
+			"webserver": "exocomp-demo-webapp/1.0 Python/3.12.13"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 12:02:36",
+		"last_seen": "2026-12-14 12:06:56",
+		"in_scope": true,
+		"tested": false,
+		"tags": [
+			"demo",
+			"intentionally-vulnerable",
+			"webapp"
+		]
+	}
+]

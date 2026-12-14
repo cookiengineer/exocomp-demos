@@ -1,0 +1,97 @@
+{
+	"id": "fnd_1a794aa0",
+	"title": "State-changing POST forms (/comment, /login) have no anti-CSRF token and no session cookie",
+	"severity": "low",
+	"cvss": 3.1,
+	"cwe": "CWE-352",
+	"owasp": "A01:2021",
+	"vuln_class": "csrf",
+	"asset_ids": [
+		"ast_4b8c338d",
+		"ast_00117abf",
+		"ast_82660a3b"
+	],
+	"endpoint": "http://127.0.0.1:18080/comment",
+	"parameter": "",
+	"status": "verified",
+	"confidence": "observed",
+	"proof_basis": "executed_live",
+	"preconditions": "Victim's browser can reach the target origin, and the application (or a future version) holds state worth protecting.",
+	"evidence": [
+		{
+			"id": "ev_94085023",
+			"kind": "http_response",
+			"title": "POST forms for /comment and /login contain no anti-CSRF token field",
+			"source": "threathunter",
+			"command": "curl -sS -o ./work/recon-threat/scans/root.body.txt http://127.0.0.1:18080/",
+			"artifact": "./.exocomp/evidence/fnd_1a794aa0/ev_94085023-root.body.txt",
+			"sha256": "7ea5021730260dc1ce661f5bba2bf1632d82be5f781f4d9cf413abff8d3f4fe2",
+			"size": 1188,
+			"content_type": "text/html",
+			"created_at": "2026-12-14 19:57:02"
+		},
+		{
+			"id": "ev_665b5ad7",
+			"kind": "http_response",
+			"title": "Single empty-credential POST /login: 200 'Invalid credentials.', no Set-Cookie issued",
+			"source": "threathunter",
+			"command": "curl -sS -i -X POST --data \"username=\u0026password=\" http://127.0.0.1:18080/login",
+			"artifact": "./.exocomp/evidence/fnd_1a794aa0/ev_665b5ad7-post-login-empty.txt",
+			"sha256": "5672a47a588dd05b1106274ff919980f36f12019bdfd4ca0837bd6a6bca723f4",
+			"size": 561,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 19:57:02"
+		},
+		{
+			"id": "ev_84599311",
+			"kind": "poc",
+			"title": "Go reproduction test: TestNoAntiCSRFTokenAndNoSessionCookie (fnd_1a794aa0)",
+			"source": "reproducer (Nikola Proofix)",
+			"artifact": "./.exocomp/evidence/fnd_1a794aa0/ev_84599311-csrf_test.go",
+			"sha256": "e2826f05c267beee88f22c876fe4657ff1a7510e7cc57bfc59f6a2f34a538ee6",
+			"size": 6883,
+			"content_type": "text/x-go",
+			"created_at": "2026-12-14 20:11:28"
+		},
+		{
+			"id": "ev_4debc874",
+			"kind": "http_response",
+			"title": "Captured: form field inventories (0 token fields, 0 hidden inputs) and 0 Set-Cookie headers",
+			"source": "Go test harness (exocomp-repro/findings/fnd_1a794aa0)",
+			"artifact": "./.exocomp/evidence/fnd_1a794aa0/ev_4debc874-fnd_1a794aa0_csrf_token_and_session.txt",
+			"sha256": "cb02255e6bad4a77ad6d3c928e5a3c84a647f6179072b57977a31fb01d0df24c",
+			"size": 4307,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:11:28"
+		},
+		{
+			"id": "ev_f6b3d917",
+			"kind": "test_run",
+			"title": "Test run: fnd_1a794aa0 anti-CSRF token / session-cookie absence reproduction (exit 0)",
+			"source": "reproducer (Nikola Proofix)",
+			"command": "go -C ./work/repro-1 test -v -count=1 ./findings/fnd_1a794aa0/...",
+			"exit_code": 0,
+			"environment": {
+				"GO_BIN": "go1.27.4 linux/amd64",
+				"REPRO_EVIDENCE_DIR": "./work/repro-1/evidence",
+				"REPRO_TARGET_URL": "http://127.0.0.1:18080",
+				"container": "none (containers.Images returned 0 images; tests executed directly in the sandbox host against 127.0.0.1:18080)"
+			},
+			"content": "$ go -C ./work/repro-1 test -count=1 ./findings/fnd_1a794aa0/...\nok  \texocomp-repro/findings/fnd_1a794aa0\t0.006s\nexit code: 0\n\nVerbose run assertion lines:\n  parsed forms:\n    form 1: action=/comment fields=author,body token_fields=[] has_hidden_input=false\n    form 2: action=/login fields=username,password token_fields=[] has_hidden_input=false\n  fnd_1a794aa0 REPRODUCED (control absence): 2 POST forms, 0 token fields, 0 hidden inputs, 0 Set-Cookie headers\n  COUNTEREVIDENCE: the app issues no session cookie at all, therefore the classic CSRF impact\n  (abusing a victim's ambient authenticated state) could NOT be demonstrated; no cross-site\n  request was forged. Defence-in-depth gap only.\n\nObserved:\n  GET /                 -\u003e 200, two POST forms, neither has a hidden input nor a csrf/token/nonce field\n  GET /comment          -\u003e 404 (\"not found\")  =\u003e no token-issuing GET step\n  GET /login            -\u003e 404 (\"not found\")  =\u003e no token-issuing GET step\n  GET /healthz          -\u003e 200, no Set-Cookie\n  GET /search?q=Welcome -\u003e 200, no Set-Cookie\n  POST /login (username=\u0026password=[REDACTED] -\u003e 200 \"\u003cp\u003eInvalid credentials.\u003c/p\u003e\", NO Set-Cookie, no Location\n\nRoE compliance: POST /comment was NEVER called (the human declined data writes).\nThe only POST is a single non-persistent empty-credential login check.",
+			"artifact": "./.exocomp/evidence/fnd_1a794aa0/ev_f6b3d917-evidence.txt",
+			"sha256": "c4afe756594e240e0cf3507a6d9dab56690a8eceaf9325ada77b641a816932fb",
+			"size": 1315,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:11:28"
+		}
+	],
+	"reproduction": "1) curl -sS -o root.html http://127.0.0.1:18080/ and inspect the forms: \u003cform method=\"post\" action=\"/comment\"\u003e with only \u003cinput name=\"author\"\u003e and \u003ctextarea name=\"body\"\u003e; \u003cform method=\"post\" action=\"/login\"\u003e with only username and password. Neither contains a hidden token/hidden input field. 2) GET /comment -\u003e 404 and GET /login -\u003e 404, so both routes are POST-only with no token-issuing GET step. 3) POST /login with username=\u0026password= returns 200 \"Invalid credentials.\" and no Set-Cookie, and no Origin/Referer validation error is produced.",
+	"impact": "A third-party site could trigger cross-origin POSTs to /comment (persisting attacker-chosen content rendered on the index page) and to /login (login CSRF). The absence of a token is compounded by the absence of an Origin/Referer check and of SameSite-scoped cookies. Impact is limited while the app holds no authenticated state.",
+	"remediation": "Issue a per-session synchronizer token (or double-submit cookie) and validate it on every state-changing POST; enforce Origin/Referer allowlisting server-side; set session cookies with SameSite=Lax or Strict, Secure and HttpOnly once a session exists.",
+	"counterevidence": "Reproducer verdict (verified as control-absence only; NOT an exploitable CSRF): (1) The absence is confirmed - both POST forms (/comment: author, body; /login: username, password) carry no hidden input and no csrf/xsrf/token/nonce field, GET /comment and GET /login return 404 (no token-issuing step), and ZERO Set-Cookie headers were observed on any response including the empty-credential POST /login. (2) Because the application is stateless and issues no session cookie or any other ambient credential, the classic CSRF impact (forcing a victim's browser to act with the victim's authenticated state) could NOT be demonstrated - there is no ambient authority to abuse and even login-CSRF would establish nothing. (3) No cross-site request was actually forged; this is a markup/header-level observation only. Conclusion: real defence-in-depth/hygiene gap, unproven exploitability; severity remains low and no severity change is claimed. POST /comment was never called (RoE: human declined data writes).",
+	"source_scan_id": "",
+	"created_at": "2026-12-14 19:56:53",
+	"updated_at": "2026-12-14 20:11:31",
+	"verified_at": "2026-12-14 20:11:31",
+	"verified_by": "Nikola Proofix"
+}

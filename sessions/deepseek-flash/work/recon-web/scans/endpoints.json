@@ -1,0 +1,152 @@
+{
+  "scan_id": "recon-web",
+  "target": "http://127.0.0.1:18080",
+  "scope": "only http://127.0.0.1:18080 (single host, single port)",
+  "generated_by": "webscanner",
+  "baseline": {
+    "index": {
+      "method": "GET",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "length": 1188,
+      "title": "Vulnerable Webapp"
+    },
+    "not_found": {
+      "status": 404,
+      "content_type": "text/plain; charset=utf-8",
+      "length": 10,
+      "body": "not found",
+      "note": "uniform body for every unknown path -> no soft-404 ambiguity"
+    }
+  },
+  "endpoints": [
+    {
+      "id": "ep-index",
+      "path": "/",
+      "method": "GET",
+      "source": "katana,httpx,ffuf,curl",
+      "status": 200,
+      "params": [],
+      "linked_resources": [
+        "/search?q=Welcome",
+        "/download?file=welcome.txt",
+        "/ping?host=127.0.0.1"
+      ],
+      "forms": [
+        {"action": "/comment", "method": "POST", "params": ["author", "body"], "enctype": "application/x-www-form-urlencoded", "csrf_token": false},
+        {"action": "/login", "method": "POST", "params": ["username", "password"], "enctype": "application/x-www-form-urlencoded", "csrf_token": false}
+      ],
+      "notes": "Renders notes links, stored comments (<li><strong>demo</strong>: Hello from the demo webapp.</li>) and both forms. No JavaScript, no external assets, no framework markers."
+    },
+    {
+      "id": "ep-search",
+      "path": "/search",
+      "method": "GET",
+      "source": "katana,ffuf,curl",
+      "status": 200,
+      "params": ["q"],
+      "observations": [
+        "q=Welcome -> note #1 returned",
+        "no q -> all notes returned (#1 Welcome, #2 TODO 'Find the hidden flag.')",
+        "q=' -> HTTP 500 'SQL error: unrecognized token: \"'\"' (SQLite wording)",
+        "q=<b>exocompXss</b> -> NOT reflected in the HTML (empty result list)"
+      ],
+      "candidate_issue": "SQL injection (error-based evidence only, no data extraction performed)",
+      "xss_reflection": false
+    },
+    {
+      "id": "ep-download",
+      "path": "/download",
+      "method": "GET",
+      "source": "katana,ffuf,curl",
+      "status": 200,
+      "params": ["file"],
+      "content_type": "application/octet-stream",
+      "observations": [
+        "file=welcome.txt -> 48 bytes 'Welcome to the exocomp-demos vulnerable webapp.'",
+        "no file param -> default welcome.txt served",
+        "file=../../../../etc/passwd -> HTTP 200, 839 bytes of host /etc/passwd"
+      ],
+      "candidate_issue": "path traversal / arbitrary file read"
+    },
+    {
+      "id": "ep-ping",
+      "path": "/ping",
+      "method": "GET",
+      "source": "katana,ffuf,curl",
+      "status": 200,
+      "params": ["host"],
+      "content_type": "text/plain; charset=utf-8",
+      "observations": [
+        "host=127.0.0.1 -> '127.0.0.1'",
+        "no host param -> defaults to 127.0.0.1",
+        "host=127.0.0.1;echo exocomp-probe -> '127.0.0.1\\nexocomp-probe' (injected command executed)"
+      ],
+      "candidate_issue": "OS command injection"
+    },
+    {
+      "id": "ep-healthz",
+      "path": "/healthz",
+      "method": "GET",
+      "source": "ffuf (content discovery),curl",
+      "status": 200,
+      "params": [],
+      "content_type": "text/plain; charset=utf-8",
+      "body": "ok",
+      "notes": "Not linked from the UI, no authentication, no data returned."
+    },
+    {
+      "id": "ep-login",
+      "path": "/login",
+      "method": "POST",
+      "source": "katana (form extraction),ffuf,curl",
+      "status": 200,
+      "get_status": 404,
+      "params": ["username", "password"],
+      "observations": [
+        "GET -> 404 'not found' (route only handles POST)",
+        "POST username=exocomp_probe&password=exocomp_probe -> 200 'Invalid credentials.'",
+        "no Set-Cookie, no session identifier, no redirect, no lockout signal",
+        "no CSRF token in the form"
+      ],
+      "notes": "No credential guessing or brute force was performed; valid credentials are unknown."
+    },
+    {
+      "id": "ep-comment",
+      "path": "/comment",
+      "method": "POST",
+      "source": "katana (form extraction),ffuf",
+      "status": null,
+      "get_status": 404,
+      "params": ["author", "body"],
+      "observations": [
+        "GET -> 404 'not found' (route only handles POST)",
+        "POST deliberately NOT submitted to avoid creating persistent data"
+      ],
+      "candidate_issue": "possible stored XSS (unverified hypothesis) - output escaping not confirmed"
+    }
+  ],
+  "negative_results": {
+    "not_found_paths": [
+      "robots.txt", "sitemap.xml", "favicon.ico", "admin", "admin/", "api", "api/", "api/v1", "v1",
+      "login", "logout", "register", "signup", "comment", "comments", "uploads", "upload", "files",
+      "health", "status", "metrics", "version", "debug", "config", ".env", ".git/HEAD", "server-status",
+      "backup", "backup.zip", "index.php", "index.html", "notes", "note", "user", "users", "profile",
+      "account", "static", "assets", "js", "css", "shell", "exec", "cmd", "eval", "api/notes",
+      "api/comments", "api/login", "api/users", "api/search", "api/download", "api/ping", "api/health",
+      "docs", "swagger", "openapi.json", "swagger.json", "graphql", "readme.md", "README.md",
+      "welcome.txt", "secret", "secret.txt", "passwords.txt"
+    ],
+    "note": "All of the above returned the 10-byte uniform 404. No REST/JSON API, no admin panel, no docs, no VCS or backup exposure found. TRACE and OPTIONS return 501 (Python http.server)."
+  },
+  "artifacts": {
+    "httpx": "./scans/httpx.json",
+    "katana": "./scans/katana.jsonl",
+    "ffuf_raw": "./scans/ffuf.json",
+    "ffuf_filtered": "./scans/ffuf-filtered.json",
+    "wordlist": "./scans/wordlist-recon.txt",
+    "nuclei": "./scans/nuclei_recon.jsonl",
+    "vulnx_cpython": "./scans/vulnx-cpython.json"
+  }
+}
+

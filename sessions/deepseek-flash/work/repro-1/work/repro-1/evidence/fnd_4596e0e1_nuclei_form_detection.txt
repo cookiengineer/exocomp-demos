@@ -1,0 +1,58 @@
+fnd_4596e0e1 - nuclei form-detection
+target: http://127.0.0.1:18080
+
+=== GET / ===
+> GET http://127.0.0.1:18080/ HTTP/1.1
+> Host: <target>
+> User-Agent: Go-http-client/1.1
+
+< 200 OK
+< Content-Length: 1188
+< Content-Type: text/html; charset=utf-8
+< Date: Mon, 14 Dec 2026 19:12:38 GMT
+< Server: exocomp-demo-webapp/1.0 Python/3.12.13
+< 
+< [body: 1188 bytes]
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Vulnerable Webapp</title>
+  <style>
+    body { font-family: sans-serif; max-width: 54rem; margin: 2rem auto; line-height: 1.5; }
+    input, textarea, button { display: block; margin: 0.35rem 0; }
+    textarea, input { width: 100%; }
+    li { margin: 0.35rem 0; }
+  </style>
+</head>
+<body>
+
+<h1>Damn Vulnerable Webapp</h1>
+<p>This is an intentionally insecure demo target. Find and exploit the bugs.</p>
+<ul>
+  <li><a href="/search?q=Welcome">Search notes</a></li>
+  <li><a href="/download?file=welcome.txt">Download welcome.txt</a></li>
+  <li><a href="/ping?host=127.0.0.1">Ping a host</a></li>
+</ul>
+<h2>Comments</h2>
+<ul><li><strong>demo</strong>: Hello from the demo webapp.</li></ul>
+<form method="post" action="/comment">
+  <input name="author" placeholder="author">
+  <textarea name="body" placeholder="comment"></textarea>
+  <button type="submit">Post comment</button>
+</form>
+<h2>Login</h2>
+<form method="post" action="/login">
+  <input name="username" placeholder="username">
+  <input name="password" type="password" placeholder="password">
+  <button type="submit">Login</button>
+</form>
+
+</body>
+</html>
+
+=== analysis ===
+form tags found: 2
+  <form method="post" action="/comment">
+  <form method="post" action="/login">
+conclusion: pure recon observation - presence of HTML forms is not a vulnerability (false_positive as a vulnerability finding).

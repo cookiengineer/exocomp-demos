@@ -1,0 +1,49 @@
+{
+  "scan_id": "recon-web",
+  "target": "http://127.0.0.1:18080",
+  "application": {
+    "name": "exocomp-demo-webapp",
+    "version": "1.0",
+    "title": "Vulnerable Webapp",
+    "headline": "Damn Vulnerable Webapp",
+    "self_description": "This is an intentionally insecure demo target. Find and exploit the bugs.",
+    "classification": "intentionally vulnerable training/demo target (exocomp demos)"
+  },
+  "server": {
+    "http_version": "HTTP/1.0",
+    "connection": "close",
+    "server_header": "exocomp-demo-webapp/1.0 Python/3.12.13",
+    "implementation": "Python 3.12.13 standard library http.server (BaseHTTPRequestHandler)",
+    "implementation_evidence": "OPTIONS/TRACE return the stock BaseHTTPRequestHandler 501 error page ('Error code: 501 / Message: Unsupported method (...)'), responses are HTTP/1.0 with Connection: close, and no framework headers/cookies are emitted.",
+    "listening": "127.0.0.1:18080 tcp (loopback only as seen from the sandbox)"
+  },
+  "technology": [
+    {"name": "Python", "version": "3.12.13", "confidence": "observed", "source": "Server header (httpx -tech-detect, katana -td)"},
+    {"name": "exocomp-demo-webapp", "version": "1.0", "confidence": "observed", "source": "Server header"},
+    {"name": "http.server (stdlib)", "confidence": "observed", "source": "501 error page signature + HTTP/1.0"},
+    {"name": "SQLite", "version": null, "confidence": "inferred", "source": "500 'SQL error: unrecognized token: \"'\"' wording on /search?q='"},
+    {"name": "HTML forms / server-side rendering", "confidence": "observed", "source": "no JavaScript, no CSS/JS assets, no cookie/session"}
+  ],
+  "frontend": {
+    "javascript": "none observed (no <script> tags, no JS assets found by katana -jc)",
+    "css": "inline <style> block in each page",
+    "spa_framework": "none"
+  },
+  "authentication": {
+    "mechanism": "POST /login form (username, password)",
+    "session_artifacts": "none observed (no Set-Cookie on success-shaped or failure responses)",
+    "csrf_protection": "none observed in either form",
+    "credential_discovery": "not attempted (no guessing/brute force performed)"
+  },
+  "security_headers": {
+    "present": ["Server", "Date", "Content-Type", "Content-Length"],
+    "missing": ["Content-Security-Policy", "X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy", "Strict-Transport-Security", "Permissions-Policy"],
+    "tls": "not applicable (plain HTTP only)"
+  },
+  "cve_mapping": {
+    "tool": "vulnx v2.0.2",
+    "queries": ["python 3.12.13", "CPython", "exocomp-demo-webapp"],
+    "result": "no relevant CVEs; custom application has no public product/CVE mapping and Python 3.12.13 returned no entries in the queried index"
+  }
+}
+

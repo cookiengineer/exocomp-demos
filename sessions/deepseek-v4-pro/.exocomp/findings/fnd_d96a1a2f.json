@@ -1,0 +1,106 @@
+{
+	"id": "fnd_d96a1a2f",
+	"title": "Default/weak credentials (admin/admin) on /login",
+	"severity": "medium",
+	"cvss": 0,
+	"cwe": "CWE-798",
+	"owasp": "A07:2021",
+	"vuln_class": "weak-credentials",
+	"asset_ids": [
+		"ast_f45e39e0"
+	],
+	"endpoint": "http://127.0.0.1:18080/login",
+	"parameter": "username,password",
+	"status": "verified",
+	"confidence": "observed",
+	"proof_basis": "executed_live",
+	"preconditions": "",
+	"evidence": [
+		{
+			"id": "ev_681b5899",
+			"kind": "http_response",
+			"title": "Default credential admin/admin accepted",
+			"command": "curl -i -s -X POST http://127.0.0.1:18080/login -d \"username=admin\u0026password=admin\"",
+			"content": "HTTP/1.0 200 OK\nContent-Type: text/plain; charset=utf-8\n\n\u003cp\u003eWelcome, admin (admin).\u003c/p\u003e",
+			"artifact": "./.exocomp/evidence/fnd_d96a1a2f/ev_681b5899-evidence.txt",
+			"sha256": "6e1b954785cf63eac879e2d1fc17bcd643cdaa8a1fe98954ddcb1e06a4930a29",
+			"size": 87,
+			"content_type": "text/html",
+			"created_at": "2026-12-14 12:08:03"
+		},
+		{
+			"id": "ev_29185875",
+			"kind": "http_response",
+			"title": "Invalid credentials rejected for comparison",
+			"command": "curl -i -s -X POST http://127.0.0.1:18080/login -d \"username=foo\u0026password=bar\"",
+			"content": "HTTP/1.0 200 OK\nContent-Type: text/plain; charset=utf-8\n\n\u003cp\u003eInvalid credentials.\u003c/p\u003e",
+			"artifact": "./.exocomp/evidence/fnd_d96a1a2f/ev_29185875-evidence.txt",
+			"sha256": "89f01bff361c6f36287c621cc589f12795e6720123cbd885f28af782adf18407",
+			"size": 84,
+			"content_type": "text/html",
+			"created_at": "2026-12-14 12:08:03"
+		},
+		{
+			"id": "ev_002f68a0",
+			"kind": "unit_test",
+			"title": "Go reproduction test for default credentials on /login",
+			"source": "reproducer",
+			"command": "go test -v ./poc/ -run TestWeakCredentialsLogin",
+			"artifact": "./.exocomp/evidence/fnd_d96a1a2f/ev_002f68a0-weak_credentials_test.go",
+			"sha256": "bf33dba97d9eb31de7d21ae8d52bf5e9239722730429d41b02412fdf1a4f8d29",
+			"size": 1130,
+			"created_at": "2026-12-14 12:14:19"
+		},
+		{
+			"id": "ev_e8fc5c3a",
+			"kind": "test_run",
+			"title": "Weak credentials reproduction test run (exit 0)",
+			"source": "reproducer",
+			"command": "go test -v ./poc/ -run TestWeakCredentialsLogin",
+			"exit_code": 0,
+			"environment": {
+				"TARGET": "http://127.0.0.1:18080",
+				"container": "none",
+				"network": "sandbox-host",
+				"runner": "sandbox-host go toolchain"
+			},
+			"content": "=== RUN   TestWeakCredentialsLogin\n    weak_credentials_test.go:35: Weak credentials confirmed: admin/admin -\u003e Welcome; foo/bar -\u003e Invalid credentials\n--- PASS: TestWeakCredentialsLogin (0.00s)\nPASS\nok  \treproducer/poc\t0.004s",
+			"artifact": "./.exocomp/evidence/fnd_d96a1a2f/ev_e8fc5c3a-evidence.txt",
+			"sha256": "2bba6ed8c025042c764ffff5bc8ade5877e01824c0e019276328c3c35285b330",
+			"size": 225,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 12:14:19"
+		},
+		{
+			"id": "ev_80e40414",
+			"kind": "http_response",
+			"title": "Default credential admin/admin accepted (Welcome, admin)",
+			"source": "reproducer",
+			"command": "go test -v ./poc/ -run TestWeakCredentialsLogin (POST /login admin/admin)",
+			"artifact": "./.exocomp/evidence/fnd_d96a1a2f/ev_80e40414-weakcreds_admin.txt",
+			"sha256": "c8d77e4f5d071ff907d084db8873a99abfaf5c22c44e060124d957fe6995665f",
+			"size": 588,
+			"created_at": "2026-12-14 12:14:34"
+		},
+		{
+			"id": "ev_a4c8e31b",
+			"kind": "http_response",
+			"title": "Invalid credential baseline (Invalid credentials)",
+			"source": "reproducer",
+			"command": "go test -v ./poc/ -run TestWeakCredentialsLogin (POST /login foo/bar)",
+			"artifact": "./.exocomp/evidence/fnd_d96a1a2f/ev_a4c8e31b-weakcreds_invalid.txt",
+			"sha256": "5170ae552765000c5639f7d606abf5f7578ffbfa02e69246367f9a4f46330783",
+			"size": 585,
+			"created_at": "2026-12-14 12:14:34"
+		}
+	],
+	"reproduction": "POST /login with body username=admin\u0026password=[REDACTED] returns HTTP 200 \"Welcome, admin (admin).\" while username=foo\u0026password=[REDACTED] returns \"Invalid credentials.\"",
+	"impact": "The login endpoint accepts the well-known default credential admin/admin. No post-authentication functionality or session was observed in scope, so impact is limited in this demo.",
+	"remediation": "Remove default credentials; enforce strong password policy and account lockout.",
+	"counterevidence": "",
+	"source_scan_id": "",
+	"created_at": "2026-12-14 12:07:49",
+	"updated_at": "2026-12-14 12:14:40",
+	"verified_at": "2026-12-14 12:14:40",
+	"verified_by": "Ansel Proofais"
+}

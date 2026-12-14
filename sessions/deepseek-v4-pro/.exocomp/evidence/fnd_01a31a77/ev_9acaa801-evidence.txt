@@ -1,0 +1,6 @@
+$ go test -v ./poc/
+=== RUN   TestSQLInjectionLoginBypass
+    sqli_test.go:48: sqli auth bypass confirmed: orTrue="...<p>Welcome, admin (admin).</p>..." comment="...<p>Welcome, admin (admin).</p>..."
+--- PASS: TestSQLInjectionLoginBypass (0.00s)
+PASS
+ok  	pocverify/poc	0.014s

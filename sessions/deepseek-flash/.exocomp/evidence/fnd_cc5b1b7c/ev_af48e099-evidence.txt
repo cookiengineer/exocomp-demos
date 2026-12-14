@@ -1,0 +1,20 @@
+$ go -C ./work/repro-1 test -count=1 ./findings/fnd_cc5b1b7c/...
+ok  	exocomp-repro/findings/fnd_cc5b1b7c	0.008s
+exit code: 0
+
+Verbose run assertion line:
+  fnd_cc5b1b7c REPRODUCED: none of [X-Content-Type-Options X-Frame-Options Content-Security-Policy
+  Referrer-Policy Permissions-Policy Strict-Transport-Security] is present on any of the 6
+  endpoints; no ACAO header
+
+Observed header sets (only these four headers are ever sent):
+  GET /                            -> 200  [Content-Length Content-Type Date Server]
+  GET /healthz                     -> 200  [Content-Length Content-Type Date Server]
+  GET /search?q=Welcome            -> 200  [Content-Length Content-Type Date Server]
+  GET /download?file=welcome.txt   -> 200  [Content-Length Content-Type Date Server]
+  GET /ping?host=127.0.0.1         -> 200  [Content-Length Content-Type Date Server]
+  GET /robots.txt                  -> 404  [Content-Length Content-Type Date Server]
+
+Raw request over TCP including "Origin: http://example.invalid":
+  HTTP/1.0 200 OK / Server: exocomp-demo-webapp/1.0 Python/3.12.13 / Date / Content-Type / Content-Length
+  -> no Access-Control-Allow-Origin, no Vary, no security headers.

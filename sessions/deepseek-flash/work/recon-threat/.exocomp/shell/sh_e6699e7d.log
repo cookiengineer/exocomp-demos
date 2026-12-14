@@ -1,0 +1,32 @@
+GET / HTTP/1.1\r\nHost: 127.0.0.1:18080\r\nOrigin: http://example.invalid\r\nConnection: close\r\n\r\nGET / HTTP/1.1
+Host: 127.0.0.1:18080
+Origin: http://example.invalid
+Connection: close
+
+HTTP/1.0 400 Bad request syntax ('GET / HTTP/1.1\\r\\nHost: 127.0.0.1:18080\\r\\nOrigin: http://example.invalid\\r\\nConnection: close\\r\\n\\r\\nGET / HTTP/1.1')
+
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+
+Date: Mon, 14 Dec 2026 18:55:28 GMT
+
+Connection: close
+
+Content-Type: text/html;charset=utf-8
+
+Content-Length: 481
+
+
+
+<!DOCTYPE HTML>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Error response</title>
+    </head>
+    <body>
+        <h1>Error response</h1>
+        <p>Error code: 400</p>
+        <p>Message: Bad request syntax ('GET / HTTP/1.1\\r\\nHost: 127.0.0.1:18080\\r\\nOrigin: http://example.invalid\\r\\nConnection: close\\r\\n\\r\\nGET / HTTP/1.1').</p>
+        <p>Error code explanation: 400 - Bad request syntax or unsupported method.</p>
+    </body>
+</html>

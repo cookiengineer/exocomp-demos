@@ -1,0 +1,6 @@
+HTTP/1.0 500 Internal Server Error
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Content-Type: text/plain; charset=utf-8
+Content-Length: 35
+
+SQL error: unrecognized token: "'"

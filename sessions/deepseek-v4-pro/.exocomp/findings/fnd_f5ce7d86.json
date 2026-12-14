@@ -1,0 +1,83 @@
+{
+	"id": "fnd_f5ce7d86",
+	"title": "Server filesystem path disclosure via /download error message",
+	"severity": "low",
+	"cvss": 0,
+	"cwe": "CWE-209",
+	"owasp": "",
+	"vuln_class": "info-disclosure",
+	"asset_ids": [
+		"ast_b1c48d16"
+	],
+	"endpoint": "http://127.0.0.1:18080/download?file=",
+	"parameter": "file",
+	"status": "verified",
+	"confidence": "observed",
+	"proof_basis": "executed_live",
+	"preconditions": "",
+	"evidence": [
+		{
+			"id": "ev_c72136e5",
+			"kind": "http_response",
+			"title": "Filesystem path disclosed in error",
+			"command": "curl -i -s \"http://127.0.0.1:18080/download?file=nonexistent.txt\"",
+			"content": "Cannot read nonexistent.txt: [Errno 2] No such file or directory: '/app/files/nonexistent.txt'",
+			"artifact": "./.exocomp/evidence/fnd_f5ce7d86/ev_c72136e5-evidence.txt",
+			"sha256": "357115915a6544b18f0c0c6b3b0fd62c1a7477ed578018b4784644bbd714845a",
+			"size": 94,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 12:08:03"
+		},
+		{
+			"id": "ev_d7788b77",
+			"kind": "unit_test",
+			"title": "Go reproduction test for /download path disclosure",
+			"source": "reproducer",
+			"command": "go test -v ./poc/ -run TestPathDisclosure",
+			"artifact": "./.exocomp/evidence/fnd_f5ce7d86/ev_d7788b77-info_disclosure_test.go",
+			"sha256": "459f663536dc261b5493f3a8e42ddc08460d0a14415b3750c4bc2259a1a5f2b4",
+			"size": 533,
+			"created_at": "2026-12-14 12:14:19"
+		},
+		{
+			"id": "ev_f0f8bf19",
+			"kind": "test_run",
+			"title": "Path disclosure reproduction test run (exit 0)",
+			"source": "reproducer",
+			"command": "go test -v ./poc/ -run TestPathDisclosure",
+			"exit_code": 0,
+			"environment": {
+				"TARGET": "http://127.0.0.1:18080",
+				"container": "none",
+				"network": "sandbox-host",
+				"runner": "sandbox-host go toolchain"
+			},
+			"content": "=== RUN   TestPathDisclosure\n    info_disclosure_test.go:19: Path disclosure confirmed: \"Cannot read nonexistent.txt: [Errno 2] No such file or directory: '/app/files/nonexistent.txt'\\n\"\n--- PASS: TestPathDisclosure (0.00s)\nPASS\nok  \treproducer/poc\t0.003s",
+			"artifact": "./.exocomp/evidence/fnd_f5ce7d86/ev_f0f8bf19-evidence.txt",
+			"sha256": "68cd9682378967857f388a2f9a90bdff1fbe5c606082b8c3581a66833a060400",
+			"size": 255,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 12:14:19"
+		},
+		{
+			"id": "ev_a0dee84c",
+			"kind": "http_response",
+			"title": "Absolute path /app/files disclosed in download error",
+			"source": "reproducer",
+			"command": "go test -v ./poc/ -run TestPathDisclosure (GET /download?file=nonexistent.txt)",
+			"artifact": "./.exocomp/evidence/fnd_f5ce7d86/ev_a0dee84c-path_disclosure.txt",
+			"sha256": "d3b77670fc4ddd819b5d4d9a28cd82e18401aef1ee63ed1e0d92d5ccc908412e",
+			"size": 307,
+			"created_at": "2026-12-14 12:14:34"
+		}
+	],
+	"reproduction": "GET /download?file=nonexistent.txt returns \"Cannot read nonexistent.txt: [Errno 2] No such file or directory: '/app/files/nonexistent.txt'\".",
+	"impact": "Error messages reveal the absolute application path /app/files, aiding further path-traversal exploitation.",
+	"remediation": "Return generic error messages and log details server-side only.",
+	"counterevidence": "",
+	"source_scan_id": "",
+	"created_at": "2026-12-14 12:07:49",
+	"updated_at": "2026-12-14 12:14:40",
+	"verified_at": "2026-12-14 12:14:40",
+	"verified_by": "Ansel Proofais"
+}

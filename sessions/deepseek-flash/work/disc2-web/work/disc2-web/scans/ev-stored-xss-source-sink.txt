@@ -1,0 +1,84 @@
+Stored XSS via POST /comment body parameter - SOURCE-ONLY EVIDENCE
+================================================================
+
+NO WRITE WAS PERFORMED. Per the human's decision, POST /comment was never
+issued; no row was inserted and no payload was stored on the target.
+The hypothesis is supported by the disclosed application source and by the
+observed HTML rendering context of the comment list on "/".
+
+Step 1 - sink (rendering of the comment list on GET /)
+------------------------------------------------------
+Retrieved with: curl -sS 'http://127.0.0.1:18080/download?file=/app/server.py'
+
+    def handle_index(self):
+        connection = db_connect()
+
+        try:
+            comments = connection.execute(
+                "SELECT id, author, body FROM comments ORDER BY id DESC"
+            ).fetchall()
+        finally:
+            connection.close()
+
+        comments_html = "".join(
+            f"<li><strong>{html.escape(row['author'])}</strong>: {row['body']}</li>"
+            for row in comments
+        )
+
+    ... and the result is embedded into an HTML document:
+
+        body = f"""
+        ...
+        <h2>Comments</h2>
+        <ul>{comments_html}</ul>
+        ...
+        """
+        self.send_text(200, render_page("Vulnerable Webapp", body), "text/html; charset=utf-8")
+
+Observations:
+  * row['author'] is passed through html.escape()
+  * row['body']  is interpolated RAW into the HTML document
+  * the response Content-Type is "text/html; charset=utf-8"  (a real HTML context)
+
+Step 2 - source of the stored value (POST /comment)
+---------------------------------------------------
+    def handle_comment(self, author, body):
+        connection = db_connect()
+        try:
+            connection.execute(
+                "INSERT INTO comments (author, body) VALUES (?, ?)",
+                (author, body),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+
+    def do_POST(self):
+        ...
+        elif parsed.path == "/comment":
+            self.handle_comment(form.get("author", "anonymous"), form.get("body", ""))
+
+The INSERT is parameterised (so no SQLi there) but the value is stored verbatim
+with no sanitisation, and no authentication or CSRF token is required.
+
+Step 3 - observed rendering context on GET /
+-------------------------------------------
+    curl -sS 'http://127.0.0.1:18080/'
+
+    <ul><li><strong>demo</strong>: Hello from the demo webapp.</li></ul>
+
+The seeded row demonstrates the exact position inside <li>...</li> where the raw
+body is emitted; nothing is HTML-encoded or attribute-escaped there.
+
+Expected (not executed) confirmation for the reproducer
+-------------------------------------------------------
+Only if a write is explicitly authorised:
+
+    curl -sS -i -X POST --data-urlencode 'author=probe' \
+        --data-urlencode 'body=<b>RSXMARKER123</b>' http://127.0.0.1:18080/comment
+    curl -sS 'http://127.0.0.1:18080/'   # expect literal <b>RSXMARKER123</b>, not &lt;b&gt;
+
+Contrast - the same marker rendered through the escaped /login path returned
+"&lt;b&gt;RSXMARKER123" (see evidence for /login), which confirms that
+html.escape() output looks different from raw output.
+

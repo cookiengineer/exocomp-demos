@@ -1,0 +1,5 @@
+=== RUN   TestWeakCredentialsLogin
+    weak_credentials_test.go:35: Weak credentials confirmed: admin/admin -> Welcome; foo/bar -> Invalid credentials
+--- PASS: TestWeakCredentialsLogin (0.00s)
+PASS
+ok  	reproducer/poc	0.004s

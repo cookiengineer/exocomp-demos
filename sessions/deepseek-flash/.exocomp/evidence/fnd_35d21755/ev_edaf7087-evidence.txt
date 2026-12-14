@@ -1,0 +1,27 @@
+$ go -C ./work/repro-1 test -count=1 ./findings/fnd_35d21755/...
+ok  	exocomp-repro/findings/fnd_35d21755	0.004s
+exit code: 0
+
+Verbose run assertion line:
+  fnd_35d21755 REPRODUCED: no TLS listener (tls: first record does not look like a TLS handshake); login form and POST /login handled over cleartext; no HSTS, no Set-Cookie
+
+Observed:
+  1) tls.DialWithDialer(127.0.0.1:18080, InsecureSkipVerify=true, min TLS1.2)
+       -> ERROR: "tls: first record does not look like a TLS handshake"
+       (the port speaks plaintext HTTP; there is no TLS listener to accept a ClientHello)
+  2) GET / over plaintext -> 200, HTML containing
+       <form method="post" action="/login"> ... <input name="password" type="password" ...>
+  3) exactly ONE non-persistent auth check over cleartext:
+       POST /login  body "username=&password=[REDACTED]  -> 200, text/plain HTML "<p>Invalid credentials.</p>",
+       no Set-Cookie, no Location redirect.
+  4) Strict-Transport-Security absent on every response; no http->https redirect.
+
+RoE compliance: no credentials were guessed or supplied (empty fields only), no data
+was written, POST /comment was never called, nothing was persisted on the target.
+
+Limitations:
+  - The listener is bound to 127.0.0.1, so an on-path attacker would have to be
+    positioned on the same host/namespace. Impact is conditional on the service being
+    exposed beyond loopback.
+  - Credential interception was NOT demonstrated (no valid credentials exist in scope);
+    the proof is the plaintext transport of the login handler + absence of TLS.

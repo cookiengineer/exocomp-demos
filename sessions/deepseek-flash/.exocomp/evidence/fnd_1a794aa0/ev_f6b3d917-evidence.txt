@@ -1,0 +1,23 @@
+$ go -C ./work/repro-1 test -count=1 ./findings/fnd_1a794aa0/...
+ok  	exocomp-repro/findings/fnd_1a794aa0	0.006s
+exit code: 0
+
+Verbose run assertion lines:
+  parsed forms:
+    form 1: action=/comment fields=author,body token_fields=[] has_hidden_input=false
+    form 2: action=/login fields=username,password token_fields=[] has_hidden_input=false
+  fnd_1a794aa0 REPRODUCED (control absence): 2 POST forms, 0 token fields, 0 hidden inputs, 0 Set-Cookie headers
+  COUNTEREVIDENCE: the app issues no session cookie at all, therefore the classic CSRF impact
+  (abusing a victim's ambient authenticated state) could NOT be demonstrated; no cross-site
+  request was forged. Defence-in-depth gap only.
+
+Observed:
+  GET /                 -> 200, two POST forms, neither has a hidden input nor a csrf/token/nonce field
+  GET /comment          -> 404 ("not found")  => no token-issuing GET step
+  GET /login            -> 404 ("not found")  => no token-issuing GET step
+  GET /healthz          -> 200, no Set-Cookie
+  GET /search?q=Welcome -> 200, no Set-Cookie
+  POST /login (username=&password=[REDACTED] -> 200 "<p>Invalid credentials.</p>", NO Set-Cookie, no Location
+
+RoE compliance: POST /comment was NEVER called (the human declined data writes).
+The only POST is a single non-persistent empty-credential login check.

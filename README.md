@@ -13,11 +13,32 @@ work. Everything binds to `127.0.0.1` only.
 > production software. Do not publish their ports or run them on untrusted
 > networks.
 
+## Recorded Sessions on YouTube
+
+The recorded sessions from my recorded YouTube videos are available in the
+[sessions](sessions) folder.
+
+It is recommended to watch the full videos on YouTube, as they also contain
+explanations and commentary about LLM model behaviors, and how e.g. dense
+models behave differently than flash attention based models.
+
+The recorded sessions are made available so that you can verify for yourself
+that a good harness design allows thorough and reproducible Purpleteaming
+engagements.
+
+Take the sessions folder apart, inspect the worker agent chat histories and
+their reasoning traces, run the `agimus` command in it, try to escape the
+sandboxes, fiddle around with the available tools, and learn from it.
+
+- [Exocomp Pentest Harness Demo using DeepSeek v4 Pro](https://www.youtube.com/watch?v=-2t2XPMEyVc)
+- [Exocomp Pentest Harness Demo using DeepSeek v4.1 Flash](https://www.youtube.com/watch?v=LoqrIbOashk)
+
 ## Requirements
 
 - Go 1.27 or newer
 - Podman with rootless support
 - Network access for the first image build (to download software packages)
+- `ffmpeg` with `x11grab` and `libx264` support for `make demo-record`
 
 The base images are reused from the local podman image store when they're present:
 
@@ -173,6 +194,68 @@ exocomp-web web --role=pentest-lead
 
 Use `./build/harness check --all` afterwards to confirm the targets are still in
 their intentionally vulnerable state.
+
+## Recording a demo
+
+`make demo-record` captures one monitor of a multi-monitor X11 desktop with
+ffmpeg (`x11grab` + `libx264`) and writes an H.264 MP4 to `build/recordings/`:
+
+```bash
+make demo-record left;    # 1920x1080 at +0+0
+make demo-record right;   # 1920x1080 at +1920+0
+make demo-record both;    # 3840x1080 at +0+0
+```
+
+Without an argument it records the left screen. `SCREEN=` works too:
+
+```bash
+make demo-record;              # same as: make demo-record left
+make demo-record SCREEN=right;
+```
+
+Press `q` or `Ctrl+C` in the terminal to stop; ffmpeg finalizes the file before
+exiting.
+
+The geometry assumes two 1920x1080 monitors side by side. For other layouts:
+
+```bash
+make demo-record right SIZE=2560x1440;   # capture size
+make demo-record right DISPLAY=:1;       # different X display
+make demo-record right FPS=60 CRF=16;    # frame rate / quality
+```
+
+Audio is recorded from the PulseAudio default source, which follows the
+system-wide default input device (for example a Scarlett 2i2). To record from a
+different source, pass its name from `pactl list short sources`:
+
+```bash
+make demo-record right AUDIO=alsa_input.usb-Focusrite_Scarlett_2i2_USB-00.analog-stereo;
+```
+
+Set `AUDIO=` to record video without audio:
+
+```bash
+make demo-record right AUDIO=;
+```
+
+A single mono microphone usually arrives as the left channel of a stereo source,
+which leaves the right channel of the recording silent. The default audio filter
+downmixes the input to mono and copies it into both channels
+(`aformat=channel_layouts=mono,pan=stereo|c0=c0|c1=c0`). Override `AUDIO_AF` to
+keep the source layout or to select one channel explicitly:
+
+```bash
+make demo-record AUDIO_AF=;                       # keep the source layout
+make demo-record AUDIO_AF='pan=stereo|c0=c0|c1=c0';  # duplicate the left channel
+make demo-record AUDIO_AF='pan=stereo|c0=c1|c1=c1';  # duplicate the right channel
+```
+
+Recordings are named `build/recordings/demo-<screen>-<timestamp>.mp4`; set
+`OUTPUT=path/to/file.mp4` to change the destination. They are covered by
+`.gitignore` and removed by `make clean`.
+
+Recording requires an X11 session (or XWayland) that exposes the desktop to
+`x11grab`; a pure Wayland session cannot be captured this way.
 
 ## License
 

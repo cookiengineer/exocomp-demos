@@ -1,0 +1,8 @@
+GET http://127.0.0.1:18080/download?file=nonexistent.txt
+Status: 404
+Content-Type: text/plain; charset=utf-8
+Content-Length: 95
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Date: Mon, 14 Dec 2026 11:13:45 GMT
+
+Cannot read nonexistent.txt: [Errno 2] No such file or directory: '/app/files/nonexistent.txt'

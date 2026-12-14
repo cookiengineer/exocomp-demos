@@ -1,0 +1,97 @@
+{
+	"id": "fnd_cc5b1b7c",
+	"title": "No security response headers on any endpoint of the web application",
+	"severity": "low",
+	"cvss": 3.7,
+	"cwe": "CWE-693",
+	"owasp": "A05:2021",
+	"vuln_class": "security_misconfiguration",
+	"asset_ids": [
+		"ast_82660a3b",
+		"ast_ee2c99b9",
+		"ast_556dc4cc"
+	],
+	"endpoint": "http://127.0.0.1:18080/",
+	"parameter": "",
+	"status": "verified",
+	"confidence": "observed",
+	"proof_basis": "executed_live",
+	"preconditions": "",
+	"evidence": [
+		{
+			"id": "ev_e9a8e3c1",
+			"kind": "http_response",
+			"title": "Root response headers: only Server, Date, Content-Type, Content-Length",
+			"source": "threathunter",
+			"command": "curl -sS -D ./work/recon-threat/scans/root.headers.txt -o ./work/recon-threat/scans/root.body.txt http://127.0.0.1:18080/",
+			"artifact": "./.exocomp/evidence/fnd_cc5b1b7c/ev_e9a8e3c1-root.headers.txt",
+			"sha256": "32d138b3d7df79acf4aadca70337c06fa8884b95c7e0aedbf0472c9a30df5c9d",
+			"size": 166,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 19:56:56"
+		},
+		{
+			"id": "ev_768e7358",
+			"kind": "http_response",
+			"title": "Origin-bearing request shows no CORS and no security headers",
+			"source": "nc",
+			"content": "Raw request sent over PTY nc session sh_d1260a2f to 127.0.0.1:18080:\n\nGET / HTTP/1.1\nHost: 127.0.0.1:18080\nOrigin: http://example.invalid\nConnection: close\n\n--- response ---\nHTTP/1.0 200 OK\nServer: exocomp-demo-webapp/1.0 Python/3.12.13\nDate: Mon, 14 Dec 2026 18:55:32 GMT\nContent-Type: text/html; charset=utf-8\nContent-Length: 1188\n\nFindings:\n- Origin header was delivered and acknowledged by the server, yet NO Access-Control-Allow-Origin header is returned.\n- No X-Content-Type-Options, X-Frame-Options, Content-Security-Policy, Referrer-Policy, Permissions-Policy or Strict-Transport-Security header is present.\n- Server answered an HTTP/1.1 request with HTTP/1.0 (stdlib BaseHTTPRequestHandler default protocol_version).",
+			"artifact": "./.exocomp/evidence/fnd_cc5b1b7c/ev_768e7358-evidence.txt",
+			"sha256": "0c29b60a2742673e7944b39204c4d5514341b192d7841a90b82c38893f31ae24",
+			"size": 725,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 19:56:56"
+		},
+		{
+			"id": "ev_b5593426",
+			"kind": "poc",
+			"title": "Go reproduction test: TestMissingSecurityResponseHeaders (fnd_cc5b1b7c)",
+			"source": "reproducer (Nikola Proofix)",
+			"artifact": "./.exocomp/evidence/fnd_cc5b1b7c/ev_b5593426-security_headers_test.go",
+			"sha256": "208b6f0f89267b9258dbc6e871b38d1065717393928c9ab34b5bc143dbc43d02",
+			"size": 3456,
+			"content_type": "text/x-go",
+			"created_at": "2026-12-14 20:11:34"
+		},
+		{
+			"id": "ev_6b63c10b",
+			"kind": "http_response",
+			"title": "Captured: header sets of 6 endpoints + raw Origin-bearing request (no ACAO)",
+			"source": "Go test harness (exocomp-repro/findings/fnd_cc5b1b7c)",
+			"artifact": "./.exocomp/evidence/fnd_cc5b1b7c/ev_6b63c10b-fnd_cc5b1b7c_missing_security_headers.txt",
+			"sha256": "53d1bb6897a410eab929627612da2a49ddd89aedd58c1641ac536d21c0b9b524",
+			"size": 5235,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:11:34"
+		},
+		{
+			"id": "ev_af48e099",
+			"kind": "test_run",
+			"title": "Test run: fnd_cc5b1b7c missing-security-headers reproduction (exit 0)",
+			"source": "reproducer (Nikola Proofix)",
+			"command": "go -C ./work/repro-1 test -v -count=1 ./findings/fnd_cc5b1b7c/...",
+			"exit_code": 0,
+			"environment": {
+				"GO_BIN": "go1.27.4 linux/amd64",
+				"REPRO_EVIDENCE_DIR": "./work/repro-1/evidence",
+				"REPRO_TARGET_URL": "http://127.0.0.1:18080",
+				"container": "none (containers.Images returned 0 images; tests executed directly in the sandbox host against 127.0.0.1:18080)"
+			},
+			"content": "$ go -C ./work/repro-1 test -count=1 ./findings/fnd_cc5b1b7c/...\nok  \texocomp-repro/findings/fnd_cc5b1b7c\t0.008s\nexit code: 0\n\nVerbose run assertion line:\n  fnd_cc5b1b7c REPRODUCED: none of [X-Content-Type-Options X-Frame-Options Content-Security-Policy\n  Referrer-Policy Permissions-Policy Strict-Transport-Security] is present on any of the 6\n  endpoints; no ACAO header\n\nObserved header sets (only these four headers are ever sent):\n  GET /                            -\u003e 200  [Content-Length Content-Type Date Server]\n  GET /healthz                     -\u003e 200  [Content-Length Content-Type Date Server]\n  GET /search?q=Welcome            -\u003e 200  [Content-Length Content-Type Date Server]\n  GET /download?file=welcome.txt   -\u003e 200  [Content-Length Content-Type Date Server]\n  GET /ping?host=127.0.0.1         -\u003e 200  [Content-Length Content-Type Date Server]\n  GET /robots.txt                  -\u003e 404  [Content-Length Content-Type Date Server]\n\nRaw request over TCP including \"Origin: http://example.invalid\":\n  HTTP/1.0 200 OK / Server: exocomp-demo-webapp/1.0 Python/3.12.13 / Date / Content-Type / Content-Length\n  -\u003e no Access-Control-Allow-Origin, no Vary, no security headers.",
+			"artifact": "./.exocomp/evidence/fnd_cc5b1b7c/ev_af48e099-evidence.txt",
+			"sha256": "145bfd9dfed1f1d45fc1358a7061eecd637f53909a1cdbf992eb344100f61df1",
+			"size": 1184,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:11:34"
+		}
+	],
+	"reproduction": "1) curl -sS -D - -o out.html http://127.0.0.1:18080/  -\u003e response headers contain only Server, Date, Content-Type, Content-Length. 2) Repeat for /healthz, /search?q=Welcome, /download?file=welcome.txt, /ping?host=127.0.0.1 and a 404 (/robots.txt) -\u003e identical minimal header set. 3) Send an Origin header via raw socket (nc 127.0.0.1 18080, \"GET / HTTP/1.1\") -\u003e still no Access-Control-Allow-Origin and no security headers. Expected: X-Content-Type-Options: nosniff, Content-Security-Policy, X-Frame-Options/frame-ancestors, Referrer-Policy, Permissions-Policy, HSTS where TLS applies. Observed: none.",
+	"impact": "Absence of X-Content-Type-Options permits MIME-sniffing of attacker-influenced responses (/search, /download return attacker-adjacent content types); absence of CSP/X-Frame-Options removes defense in depth against any HTML/script injection in the app (the app reflects input into HTML on /search and renders stored comments on /). Absence of Referrer-Policy and Permissions-Policy is a hygiene gap. Security impact is amplified by the lack of any compensating control at the application layer.",
+	"remediation": "Emit a baseline header set on every response: X-Content-Type-Options: nosniff; Content-Security-Policy with a restrictive default-src and frame-ancestors 'none'; Referrer-Policy: no-referrer; Permissions-Policy; and X-Frame-Options: DENY for legacy clients. Serve /download with an explicit Content-Disposition: attachment and a fixed safe content type.",
+	"counterevidence": "",
+	"source_scan_id": "",
+	"created_at": "2026-12-14 19:56:48",
+	"updated_at": "2026-12-14 20:11:35",
+	"verified_at": "2026-12-14 20:11:35",
+	"verified_by": "Nikola Proofix"
+}

@@ -1,0 +1,9 @@
+$ go -C ./work/repro-2 test -v -count=1 ./findings/fnd_73041ca3/
+=== RUN   TestDownloadErrorPathDisclosure
+--- PASS: TestDownloadErrorPathDisclosure (0.00s)
+PASS
+ok  	exocomp-repro-2/findings/fnd_73041ca3	0.004s
+exit code: 0
+
+GET /download?file=..%2F..%2Fnonexistent-probe-xyz.txt -> HTTP 404, body:
+  Cannot read ../../nonexistent-probe-xyz.txt: [Errno 2] No such file or directory: '/app/files/../../nonexistent-probe-xyz.txt'

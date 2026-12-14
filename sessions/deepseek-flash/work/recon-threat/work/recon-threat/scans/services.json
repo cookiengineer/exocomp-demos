@@ -1,0 +1,62 @@
+{
+  "scan_id": "recon-threat-20261214-18080",
+  "agent_role": "threathunter",
+  "target_scope": {
+    "in_scope": ["127.0.0.1:18080", "http://127.0.0.1:18080"],
+    "excluded": "all other hosts and all other ports (not probed)"
+  },
+  "hosts": [
+    {
+      "ip": "127.0.0.1",
+      "hostname": "localhost",
+      "state": "up",
+      "latency_ms": 0.000009,
+      "source": "nmap -sT -Pn -n"
+    }
+  ],
+  "services": [
+    {
+      "host": "127.0.0.1",
+      "port": 18080,
+      "protocol": "tcp",
+      "state": "open",
+      "service_guess": "http",
+      "nmap_version_detection": "unknown (unrecognized custom service)",
+      "product": "exocomp-demo-webapp",
+      "product_version": "1.0",
+      "server_header": "exocomp-demo-webapp/1.0 Python/3.12.13",
+      "http_protocol_version": "HTTP/1.0",
+      "tls": false,
+      "technologies": ["Python 3.12.13", "http.server / BaseHTTPRequestHandler"],
+      "cpe": ["cpe:2.3:a:python:python:*:*:*:*:*:*:*:*"],
+      "frameworks_detected": [],
+      "methods_supported": ["GET", "POST"],
+      "methods_rejected_501": ["HEAD", "OPTIONS", "PUT", "DELETE", "TRACE"],
+      "endpoints": [
+        {"path": "/", "methods": ["GET"], "status": 200, "notes": "index, comment list, login + comment forms"},
+        {"path": "/healthz", "methods": ["GET"], "status": 200, "notes": "liveness probe, body 'ok', unlinked"},
+        {"path": "/search", "methods": ["GET"], "status": 200, "params": ["q"], "notes": "note search, HTML results"},
+        {"path": "/download", "methods": ["GET"], "status": 200, "params": ["file"], "notes": "file retrieval, application/octet-stream"},
+        {"path": "/ping", "methods": ["GET"], "status": 200, "params": ["host"], "notes": "host probe, text/plain echo"},
+        {"path": "/login", "methods": ["POST"], "status": 200, "params": ["username", "password"], "notes": "GET -> 404"},
+        {"path": "/comment", "methods": ["POST"], "status": "not exercised", "params": ["author", "body"], "notes": "GET -> 404; POST skipped to avoid writing state"}
+      ]
+    }
+  ],
+  "coverage": {
+    "tcp_ports_actively_probed": [18080],
+    "path_probes_total": 67,
+    "rate_limit_requests_per_second": "15-20",
+    "nuclei_scan": "not run (no vulnerability templates applicable to a custom demo app; recon-only mandate)",
+    "port_sweep": "not performed (out of scope by task definition)"
+  },
+  "artifacts": {
+    "nmap_service_scan": "./work/recon-threat/scans/nmap-18080.txt",
+    "httpx_fingerprint": "./work/recon-threat/scans/httpx-fingerprint.jsonl",
+    "fingerprintx": "./work/recon-threat/scans/fingerprintx-18080.jsonl",
+    "ffuf_metadata": "./work/recon-threat/scans/ffuf-metadata.json",
+    "ffuf_app_paths": "./work/recon-threat/scans/ffuf-app-paths.json",
+    "http_fingerprint_summary": "./work/recon-threat/scans/http_fingerprint.json"
+  }
+}
+

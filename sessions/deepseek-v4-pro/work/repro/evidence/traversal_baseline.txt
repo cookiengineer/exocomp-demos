@@ -1,0 +1,8 @@
+GET http://127.0.0.1:18080/download?file=welcome.txt
+Status: 200
+Content-Length: 48
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Date: Mon, 14 Dec 2026 11:13:45 GMT
+Content-Type: application/octet-stream
+
+Welcome to the exocomp-demos vulnerable webapp.

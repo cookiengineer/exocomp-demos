@@ -1,0 +1,153 @@
+[
+	{
+		"id": "fnd_7e157605",
+		"title": "OS command injection in /ping?host parameter",
+		"severity": "critical",
+		"cvss": 9.8,
+		"cwe": "CWE-78",
+		"vuln_class": "command-injection",
+		"status": "verified",
+		"confidence": "observed",
+		"proof_basis": "executed_live",
+		"asset_ids": [
+			"ast_edcd9309",
+			"ast_a005e1e9"
+		],
+		"endpoint": "http://127.0.0.1:18080/ping?host=",
+		"parameter": "host",
+		"evidence_count": 9,
+		"created_at": "2026-12-14 12:18:23",
+		"updated_at": "2026-12-14 12:23:15"
+	},
+	{
+		"id": "fnd_c4624796",
+		"title": "Path traversal / arbitrary file read in /download?file parameter",
+		"severity": "high",
+		"cvss": 7.5,
+		"cwe": "CWE-22",
+		"vuln_class": "path-traversal",
+		"status": "verified",
+		"confidence": "observed",
+		"proof_basis": "executed_live",
+		"asset_ids": [
+			"ast_b1c48d16",
+			"ast_7323d14a"
+		],
+		"endpoint": "http://127.0.0.1:18080/download?file=",
+		"parameter": "file",
+		"evidence_count": 8,
+		"created_at": "2026-12-14 12:07:49",
+		"updated_at": "2026-12-14 12:14:40"
+	},
+	{
+		"id": "fnd_fd068678",
+		"title": "SQL injection in /search?q parameter",
+		"severity": "high",
+		"cvss": 8.1,
+		"cwe": "CWE-89",
+		"vuln_class": "sqli",
+		"status": "verified",
+		"confidence": "observed",
+		"proof_basis": "executed_live",
+		"asset_ids": [
+			"ast_d70ba185",
+			"ast_e5422e5b"
+		],
+		"endpoint": "http://127.0.0.1:18080/search?q=",
+		"parameter": "q",
+		"evidence_count": 7,
+		"created_at": "2026-12-14 12:07:49",
+		"updated_at": "2026-12-14 12:14:40"
+	},
+	{
+		"id": "fnd_01a31a77",
+		"title": "SQL injection / authentication bypass in /login",
+		"severity": "high",
+		"cvss": 8.1,
+		"cwe": "CWE-89",
+		"vuln_class": "sqli",
+		"status": "verified",
+		"confidence": "observed",
+		"proof_basis": "executed_live",
+		"asset_ids": [
+			"ast_edcd9309",
+			"ast_e358b1b6"
+		],
+		"endpoint": "http://127.0.0.1:18080/login",
+		"parameter": "username",
+		"evidence_count": 8,
+		"created_at": "2026-12-14 12:19:13",
+		"updated_at": "2026-12-14 12:23:15"
+	},
+	{
+		"id": "fnd_d96a1a2f",
+		"title": "Default/weak credentials (admin/admin) on /login",
+		"severity": "medium",
+		"cvss": 0,
+		"cwe": "CWE-798",
+		"vuln_class": "weak-credentials",
+		"status": "verified",
+		"confidence": "observed",
+		"proof_basis": "executed_live",
+		"asset_ids": [
+			"ast_f45e39e0"
+		],
+		"endpoint": "http://127.0.0.1:18080/login",
+		"parameter": "username,password",
+		"evidence_count": 6,
+		"created_at": "2026-12-14 12:07:49",
+		"updated_at": "2026-12-14 12:14:40"
+	},
+	{
+		"id": "fnd_f5ce7d86",
+		"title": "Server filesystem path disclosure via /download error message",
+		"severity": "low",
+		"cvss": 0,
+		"cwe": "CWE-209",
+		"vuln_class": "info-disclosure",
+		"status": "verified",
+		"confidence": "observed",
+		"proof_basis": "executed_live",
+		"asset_ids": [
+			"ast_b1c48d16"
+		],
+		"endpoint": "http://127.0.0.1:18080/download?file=",
+		"parameter": "file",
+		"evidence_count": 4,
+		"created_at": "2026-12-14 12:07:49",
+		"updated_at": "2026-12-14 12:14:40"
+	},
+	{
+		"id": "fnd_525dd0c8",
+		"title": "HTTP Missing Security Headers",
+		"severity": "info",
+		"cvss": 0,
+		"cwe": "cwe-693",
+		"vuln_class": "http-missing-security-headers",
+		"status": "verified",
+		"confidence": "observed",
+		"proof_basis": "executed_live",
+		"asset_ids": [],
+		"endpoint": "http://127.0.0.1:18080",
+		"parameter": "",
+		"evidence_count": 5,
+		"created_at": "2026-12-14 12:07:05",
+		"updated_at": "2026-12-14 12:14:40"
+	},
+	{
+		"id": "fnd_94c3b0ae",
+		"title": "Wappalyzer Technology Detection",
+		"severity": "info",
+		"cvss": 0,
+		"vuln_class": "tech-detect",
+		"status": "verified",
+		"confidence": "observed",
+		"proof_basis": "executed_live",
+		"asset_ids": [],
+		"endpoint": "http://127.0.0.1:18080",
+		"parameter": "",
+		"evidence_count": 5,
+		"created_at": "2026-12-14 12:07:05",
+		"updated_at": "2026-12-14 12:14:40"
+	}
+]

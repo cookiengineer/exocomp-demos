@@ -1,0 +1,162 @@
+fnd_0daf548e - Python interpreter version disclosure
+target: http://127.0.0.1:18080
+note: read-only GETs, one HEAD, one malformed raw request.
+
+=== GET / ===
+> GET http://127.0.0.1:18080/ HTTP/1.1
+> Host: <target>
+> User-Agent: Go-http-client/1.1
+
+< 200 OK
+< Content-Length: 1188
+< Content-Type: text/html; charset=utf-8
+< Date: Mon, 14 Dec 2026 19:12:39 GMT
+< Server: exocomp-demo-webapp/1.0 Python/3.12.13
+< 
+< [body: 1188 bytes]
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Vulnerable Webapp</title>
+  <style>
+    body { font-family: sans-serif; max-width: 54rem; margin: 2rem auto; line-height: 1.5; }
+    input, textarea, button { display: block; margin: 0.35rem 0; }
+    textarea, input { width: 100%; }
+    li { margin: 0.35rem 0; }
+  </style>
+</head>
+<body>
+
+<h1>Damn Vulnerable Webapp</h1>
+<p>This is an intentionally insecure demo target. Find and exploit the bugs.</p>
+<ul>
+  <li><a href="/search?q=Welcome">Search notes</a></li>
+  <li><a href="/download?file=welcome.txt">Download welcome.txt</a></li>
+  <li><a href="/ping?host=127.0.0.1">Ping a host</a></li>
+</ul>
+<h2>Comments</h2>
+<ul><li><strong>demo</strong>: Hello from the demo webapp.</li></ul>
+<form method="post" action="/comment">
+  <input name="author" placeholder="author">
+  <textarea name="body" placeholder="comment"></textarea>
+  <button type="submit">Post comment</button>
+</form>
+<h2>Login</h2>
+<form method="post" action="/login">
+  <input name="username" placeholder="username">
+  <input name="password" type="password" placeholder="password">
+  <button type="submit">Login</button>
+</form>
+
+</body>
+</html>
+
+=== GET /healthz ===
+> GET http://127.0.0.1:18080/healthz HTTP/1.1
+> Host: <target>
+> User-Agent: Go-http-client/1.1
+
+< 200 OK
+< Content-Length: 3
+< Content-Type: text/plain; charset=utf-8
+< Date: Mon, 14 Dec 2026 19:12:39 GMT
+< Server: exocomp-demo-webapp/1.0 Python/3.12.13
+< 
+< [body: 3 bytes]
+ok
+
+=== GET /search?q=Welcome ===
+> GET http://127.0.0.1:18080/search?q=Welcome HTTP/1.1
+> Host: <target>
+> User-Agent: Go-http-client/1.1
+
+< 200 OK
+< Content-Length: 451
+< Content-Type: text/html; charset=utf-8
+< Date: Mon, 14 Dec 2026 19:12:39 GMT
+< Server: exocomp-demo-webapp/1.0 Python/3.12.13
+< 
+< [body: 451 bytes]
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Search</title>
+  <style>
+    body { font-family: sans-serif; max-width: 54rem; margin: 2rem auto; line-height: 1.5; }
+    input, textarea, button { display: block; margin: 0.35rem 0; }
+    textarea, input { width: 100%; }
+    li { margin: 0.35rem 0; }
+  </style>
+</head>
+<body>
+<h1>Search</h1><ul><li>#1 <strong>Welcome</strong>: This is a demo note.</li></ul>
+</body>
+</html>
+
+=== GET /download?file=welcome.txt ===
+> GET http://127.0.0.1:18080/download?file=welcome.txt HTTP/1.1
+> Host: <target>
+> User-Agent: Go-http-client/1.1
+
+< 200 OK
+< Content-Length: 48
+< Content-Type: application/octet-stream
+< Date: Mon, 14 Dec 2026 19:12:39 GMT
+< Server: exocomp-demo-webapp/1.0 Python/3.12.13
+< 
+< [body: 48 bytes]
+Welcome to the exocomp-demos vulnerable webapp.
+
+=== GET /ping?host=127.0.0.1 ===
+> GET http://127.0.0.1:18080/ping?host=127.0.0.1 HTTP/1.1
+> Host: <target>
+> User-Agent: Go-http-client/1.1
+
+< 200 OK
+< Content-Length: 10
+< Content-Type: text/plain; charset=utf-8
+< Date: Mon, 14 Dec 2026 19:12:39 GMT
+< Server: exocomp-demo-webapp/1.0 Python/3.12.13
+< 
+< [body: 10 bytes]
+127.0.0.1
+
+=== GET /robots.txt ===
+> GET http://127.0.0.1:18080/robots.txt HTTP/1.1
+> Host: <target>
+> User-Agent: Go-http-client/1.1
+
+< 404 Not Found
+< Content-Length: 10
+< Content-Type: text/plain; charset=utf-8
+< Date: Mon, 14 Dec 2026 19:12:39 GMT
+< Server: exocomp-demo-webapp/1.0 Python/3.12.13
+< 
+< [body: 10 bytes]
+not found
+
+=== HEAD / ===
+Status line: 501 Unsupported method ('HEAD')
+
+=== malformed request line ===
+> GARBAGE-REQUEST-LINE exocomp
+> Host: 127.0.0.1:18080
+> Connection: close
+> 
+> 
+<!DOCTYPE HTML>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Error response</title>
+    </head>
+    <body>
+        <h1>Error response</h1>
+        <p>Error code: 400</p>
+        <p>Message: Bad HTTP/0.9 request type ('GARBAGE-REQUEST-LINE').</p>
+        <p>Error code explanation: 400 - Bad request syntax or unsupported method.</p>
+    </body>
+</html>
+

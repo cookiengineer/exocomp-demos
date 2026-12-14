@@ -1,0 +1,18 @@
+$ go -C ./work/repro-1 test -count=1 ./findings/fnd_4596e0e1/...
+ok  	exocomp-repro/findings/fnd_4596e0e1	0.003s
+exit code: 0
+
+Verbose run assertion lines:
+  nuclei matcher reproduced: 2 form tag(s) found:
+    [<form method="post" action="/comment"> <form method="post" action="/login">]
+  VERDICT: false_positive as a vulnerability finding - form detection is reconnaissance only;
+  the security-relevant form issues are tracked in fnd_1a794aa0 and fnd_35d21755
+
+Observed: GET / -> 200, HTML contains exactly 2 <form> tags:
+  <form method="post" action="/comment">  (fields: author, body)
+  <form method="post" action="/login">    (fields: username, password)
+
+Why this is NOT a vulnerability: the nuclei template "form-detection" only reports that HTML
+forms exist - it is reconnaissance output (CVSS 0.0, no CWE/OWASP mapping) and asserts nothing
+about their security. The real, security-relevant properties of those forms (missing anti-CSRF
+token - fnd_1a794aa0; cleartext credential submission - fnd_35d21755) are tracked separately.

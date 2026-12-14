@@ -1,0 +1,8 @@
+GET http://127.0.0.1:18080/search?q=%27
+Status: 500
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Date: Mon, 14 Dec 2026 11:13:45 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 35
+
+SQL error: unrecognized token: "'"

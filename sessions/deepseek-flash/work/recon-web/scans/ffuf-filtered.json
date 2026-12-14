@@ -1,0 +1,184 @@
+{
+  "commandline": "/opt/exocomp-programs/bin/ffuf -u http://127.0.0.1:18080/FUZZ -w ./scans/wordlist-recon.txt -of json -o ./scans/ffuf.json -mc all -rate 20 -t 2 -s -noninteractive",
+  "time": "2026-12-14T19:55:07+01:00",
+  "results": [
+    {
+      "content-type": "text/html; charset=utf-8",
+      "duration": 609924,
+      "host": "127.0.0.1:18080",
+      "input": {
+        "FFUFHASH": "e9b78e",
+        "FUZZ": "search"
+      },
+      "length": 507,
+      "lines": 17,
+      "position": 14,
+      "redirectlocation": "",
+      "resultfile": "",
+      "scraper": {},
+      "status": 200,
+      "url": "http://127.0.0.1:18080/search",
+      "words": 69
+    },
+    {
+      "content-type": "application/octet-stream",
+      "duration": 509937,
+      "host": "127.0.0.1:18080",
+      "input": {
+        "FFUFHASH": "e9b7811",
+        "FUZZ": "download"
+      },
+      "length": 48,
+      "lines": 2,
+      "position": 17,
+      "redirectlocation": "",
+      "resultfile": "",
+      "scraper": {},
+      "status": 200,
+      "url": "http://127.0.0.1:18080/download",
+      "words": 6
+    },
+    {
+      "content-type": "text/plain; charset=utf-8",
+      "duration": 1846503,
+      "host": "127.0.0.1:18080",
+      "input": {
+        "FFUFHASH": "e9b7815",
+        "FUZZ": "ping"
+      },
+      "length": 10,
+      "lines": 2,
+      "position": 21,
+      "redirectlocation": "",
+      "resultfile": "",
+      "scraper": {},
+      "status": 200,
+      "url": "http://127.0.0.1:18080/ping",
+      "words": 1
+    },
+    {
+      "content-type": "text/plain; charset=utf-8",
+      "duration": 818955,
+      "host": "127.0.0.1:18080",
+      "input": {
+        "FFUFHASH": "e9b7817",
+        "FUZZ": "healthz"
+      },
+      "length": 3,
+      "lines": 2,
+      "position": 23,
+      "redirectlocation": "",
+      "resultfile": "",
+      "scraper": {},
+      "status": 200,
+      "url": "http://127.0.0.1:18080/healthz",
+      "words": 1
+    },
+    {
+      "content-type": "text/html; charset=utf-8",
+      "duration": 781947,
+      "host": "127.0.0.1:18080",
+      "input": {
+        "FFUFHASH": "e9b7845",
+        "FUZZ": ""
+      },
+      "length": 1188,
+      "lines": 38,
+      "position": 69,
+      "redirectlocation": "",
+      "resultfile": "",
+      "scraper": {},
+      "status": 200,
+      "url": "http://127.0.0.1:18080/",
+      "words": 118
+    }
+  ],
+  "config": {
+    "OutputSkipEmptyFile": false,
+    "auditlog": "",
+    "autocalibration": false,
+    "autocalibration_keyword": "FUZZ",
+    "autocalibration_perhost": false,
+    "autocalibration_strategies": [
+      "basic"
+    ],
+    "autocalibration_strings": [],
+    "client-cert": "",
+    "client-key": "",
+    "cmd_inputnum": 100,
+    "cmdline": "/opt/exocomp-programs/bin/ffuf -u http://127.0.0.1:18080/FUZZ -w ./scans/wordlist-recon.txt -of json -o ./scans/ffuf.json -mc all -rate 20 -t 2 -s -noninteractive",
+    "colors": false,
+    "configfile": "",
+    "debuglog": "",
+    "delay": {
+      "value": "0.00"
+    },
+    "dirsearch_compatibility": false,
+    "encoders": [],
+    "extensions": [],
+    "fmode": "or",
+    "follow_redirects": false,
+    "headers": {},
+    "http2": false,
+    "ignore_wordlist_comments": false,
+    "ignorebody": false,
+    "inputmode": "clusterbomb",
+    "inputproviders": [
+      {
+        "encoders": "",
+        "keyword": "FUZZ",
+        "name": "wordlist",
+        "template": "",
+        "value": "/tmp/mydemo-flash/work/recon-web/scans/wordlist-recon.txt"
+      }
+    ],
+    "inputshell": "",
+    "json": false,
+    "matchers": {
+      "Filters": {},
+      "IsCalibrated": false,
+      "Matchers": {
+        "status": {
+          "value": "all"
+        }
+      },
+      "PerDomainFilters": {}
+    },
+    "maxtime": 0,
+    "maxtime_job": 0,
+    "method": "GET",
+    "mmode": "or",
+    "noninteractive": true,
+    "outputdirectory": "",
+    "outputfile": "./scans/ffuf.json",
+    "outputformat": "json",
+    "postdata": "",
+    "postflights": [],
+    "preflight_error": "abort",
+    "preflight_mode": "per-request",
+    "preflights": [],
+    "proxyurl": "",
+    "quiet": true,
+    "rate": 20,
+    "raw": false,
+    "recursion": false,
+    "recursion_depth": 0,
+    "recursion_strategy": "default",
+    "replayproxyurl": "",
+    "requestfile": "",
+    "requestproto": "https",
+    "scraperfile": "",
+    "scrapers": "all",
+    "sni": "",
+    "stop_403": false,
+    "stop_all": false,
+    "stop_errors": false,
+    "threads": 2,
+    "timeout": 10,
+    "url": "http://127.0.0.1:18080/FUZZ",
+    "verbose": false,
+    "wordlists": [
+      "/tmp/mydemo-flash/work/recon-web/scans/wordlist-recon.txt"
+    ]
+  }
+}

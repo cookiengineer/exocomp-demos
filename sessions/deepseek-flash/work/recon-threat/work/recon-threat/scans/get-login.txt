@@ -1,0 +1,7 @@
+HTTP/1.0 404 Not Found
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+Date: Mon, 14 Dec 2026 18:55:14 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 10
+
+not found

@@ -1,0 +1,8 @@
+HTTP/1.0 200 OK
+Content-Length: 69
+Content-Type: text/plain; charset=utf-8
+Date: Mon, 14 Dec 2026 11:22:26 GMT
+Server: exocomp-demo-webapp/1.0 Python/3.12.13
+
+127.0.0.1
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)

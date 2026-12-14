@@ -1,0 +1,85 @@
+{
+	"id": "fnd_73041ca3",
+	"title": "Absolute filesystem path disclosure in /download error messages (leaks /app/files deployment root)",
+	"severity": "low",
+	"cvss": 3.7,
+	"cwe": "CWE-209",
+	"owasp": "A05:2021",
+	"vuln_class": "information_disclosure",
+	"asset_ids": [
+		"ast_568923b8",
+		"ast_b382103e"
+	],
+	"endpoint": "http://127.0.0.1:18080/download",
+	"parameter": "file",
+	"status": "verified",
+	"confidence": "observed",
+	"proof_basis": "executed_live",
+	"preconditions": "None. Unauthenticated GET request; the path is disclosed in an ordinary 404 response.",
+	"evidence": [
+		{
+			"id": "ev_12f5f49d",
+			"kind": "http_response",
+			"title": "404 error body discloses resolved absolute path /app/files/../../nonexistent-probe-xyz.txt",
+			"source": "webscanner",
+			"command": "curl -sS -i 'http://127.0.0.1:18080/download?file=..%2F..%2Fnonexistent-probe-xyz.txt'",
+			"artifact": "./.exocomp/evidence/fnd_73041ca3/ev_12f5f49d-ev-download-error-path-disclosure.txt",
+			"sha256": "411935cc87d7a6b7033fa2c295c68eb363bc33841615187e022939b2929421de",
+			"size": 300,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:10:55"
+		},
+		{
+			"id": "ev_2ed02ace",
+			"kind": "unit_test",
+			"title": "Go reproduction test: TestDownloadErrorPathDisclosure (fnd_73041ca3)",
+			"source": "reproducer (Mira Proofeix, round 2)",
+			"artifact": "./.exocomp/evidence/fnd_73041ca3/ev_2ed02ace-path_disclosure_test.go",
+			"sha256": "f010b80385b7521ff70191d4903a848ea26117d8d2e9bc828636e747b59373b2",
+			"size": 1705,
+			"content_type": "text/x-go",
+			"created_at": "2026-12-14 20:15:17"
+		},
+		{
+			"id": "ev_d93f97d7",
+			"kind": "http_response",
+			"title": "Round-2 captured live 404 body leaking absolute path /app/files/../../nonexistent-probe-xyz.txt",
+			"source": "Go test harness (exocomp-repro-2/findings/fnd_73041ca3)",
+			"artifact": "./.exocomp/evidence/fnd_73041ca3/ev_d93f97d7-fnd_73041ca3_download_error_disclosure.txt",
+			"sha256": "51f69b6a9126f20c699ae1dfa5c4125091294cc584bb58465d95ad532c11b3db",
+			"size": 511,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:15:17"
+		},
+		{
+			"id": "ev_8523f806",
+			"kind": "test_run",
+			"title": "Test run: fnd_73041ca3 path-disclosure reproduction (exit 0)",
+			"source": "reproducer (Mira Proofeix, round 2)",
+			"command": "go -C ./work/repro-2 test -v -count=1 ./findings/fnd_73041ca3/",
+			"exit_code": 0,
+			"environment": {
+				"GO_BIN": "go1.27.4-X:nodwarf5 linux/amd64",
+				"REPRO_EVIDENCE_DIR": "\u003cmodule\u003e/evidence (default, not set explicitly)",
+				"REPRO_TARGET_URL": "http://127.0.0.1:18080",
+				"container": "none (containers.Images: 0 images available); tests executed directly on the sandbox host against http://127.0.0.1:18080",
+				"network": "loopback only to the single in-scope asset; no outbound network used"
+			},
+			"content": "$ go -C ./work/repro-2 test -v -count=1 ./findings/fnd_73041ca3/\n=== RUN   TestDownloadErrorPathDisclosure\n--- PASS: TestDownloadErrorPathDisclosure (0.00s)\nPASS\nok  \texocomp-repro-2/findings/fnd_73041ca3\t0.004s\nexit code: 0\n\nGET /download?file=..%2F..%2Fnonexistent-probe-xyz.txt -\u003e HTTP 404, body:\n  Cannot read ../../nonexistent-probe-xyz.txt: [Errno 2] No such file or directory: '/app/files/../../nonexistent-probe-xyz.txt'",
+			"artifact": "./.exocomp/evidence/fnd_73041ca3/ev_8523f806-evidence.txt",
+			"sha256": "2cc28a5ace139e9d9e7ad4761c5002f9fbde9d84aa93ccdf6a56c799e6a0ac15",
+			"size": 428,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:15:17"
+		}
+	],
+	"reproduction": "1) curl -sS -i 'http://127.0.0.1:18080/download?file=..%2F..%2Fnonexistent-probe-xyz.txt'\n   -\u003e HTTP/1.0 404 Not Found\n      Cannot read ../../nonexistent-probe-xyz.txt: [Errno 2] No such file or directory: '/app/files/../../nonexistent-probe-xyz.txt'\n\nThe response leaks the absolute path '/app/files/../../nonexistent-probe-xyz.txt', revealing BASE_DIR=/app and FILES_DIR=/app/files.\n\n2) Cross-check with the disclosed source: FILES_DIR = os.path.join(BASE_DIR, \"files\") with BASE_DIR = \"/app\".\n   curl -sS 'http://127.0.0.1:18080/download?file=/proc/self/cmdline' -\u003e python  /app/server.py",
+	"impact": "Any failed download returns the raw Python OSError message including the fully resolved filesystem path of the requested file, e.g. '/app/files/../../nonexistent-probe-xyz.txt'. This discloses the application deployment root (/app), the static file directory (/app/files) and the container filesystem layout without authentication, which directly assists an attacker in chaining the path traversal (fnd_269dca93) to reach application source and secrets. It also reveals that absolute paths and '..' segments are passed to open() unvalidated, advertising the traversal defect.",
+	"remediation": "Return a generic \"not found\" response for any unreadable file and never echo the underlying OSError or the resolved path. Resolve the requested name against FILES_DIR with os.path.realpath() and reject anything whose realpath is not inside the static directory, then log the detailed error server-side only.",
+	"counterevidence": "The same absolute path is derivable from the more severe path traversal finding (fnd_269dca93), so this issue adds little incremental risk on its own and should be remediated together with it. Recorded because it is observable without any traversal payload (a plain 404 response discloses it).",
+	"source_scan_id": "disc2-web-info",
+	"created_at": "2026-12-14 20:10:54",
+	"updated_at": "2026-12-14 20:15:18",
+	"verified_at": "2026-12-14 20:15:18",
+	"verified_by": "Mira Proofeix"
+}

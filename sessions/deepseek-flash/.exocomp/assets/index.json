@@ -1,0 +1,1003 @@
+[
+	{
+		"id": "ast_3d08aadb",
+		"type": "credential",
+		"value": "admin:admin (hardcoded plaintext, role=admin)",
+		"props": {
+			"note": "hardcoded plaintext in init_db(); verified with a single request (no brute force); stored in plaintext in SQLite users table",
+			"role": "admin",
+			"source": "/app/server.py init_db()"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 20:11:32",
+		"last_seen": "2026-12-14 20:11:32",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"credentials",
+			"default-credentials",
+			"plaintext"
+		]
+	},
+	{
+		"id": "ast_6415271e",
+		"type": "credential",
+		"value": "alice:wonderland (hardcoded plaintext, role=user)",
+		"props": {
+			"note": "leaked via UNION injection on /search and /login, and hardcoded in init_db(); not exercised for login (only admin/admin checked)",
+			"role": "user",
+			"source": "/app/server.py init_db()"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 20:11:32",
+		"last_seen": "2026-12-14 20:11:32",
+		"in_scope": true,
+		"tested": false,
+		"tags": [
+			"credentials",
+			"plaintext"
+		]
+	},
+	{
+		"id": "ast_2b789ffb",
+		"type": "endpoint",
+		"value": "/",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/",
+		"technology": [
+			"Python 3.12.13"
+		],
+		"props": {
+			"content_type": "text/html",
+			"status_code": "200",
+			"title": "Vulnerable Webapp",
+			"webserver": "exocomp-demo-webapp/1.0 Python/3.12.13"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:15",
+		"last_seen": "2026-12-14 19:57:52",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"entrypoint",
+			"html"
+		]
+	},
+	{
+		"id": "ast_dda22487",
+		"type": "endpoint",
+		"value": "/comment",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/comment",
+		"props": {
+			"GET": "404",
+			"method": "POST",
+			"note": "comment form on /; params author+body; only GET probed (404). POST deliberately NOT submitted to avoid creating persistent data.",
+			"params": "author,body",
+			"status_code": "not submitted"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:21",
+		"last_seen": "2026-12-14 20:00:22",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"candidate-stored-xss",
+			"form",
+			"post-only"
+		]
+	},
+	{
+		"id": "ast_b382103e",
+		"type": "endpoint",
+		"value": "/download",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/download",
+		"props": {
+			"content_type": "application/octet-stream",
+			"default": "welcome.txt when no file param",
+			"method": "GET",
+			"params": "file",
+			"status_code": "200"
+		},
+		"source": "katana,curl",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:17",
+		"last_seen": "2026-12-14 20:00:20",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"candidate-path-traversal",
+			"file-download"
+		]
+	},
+	{
+		"id": "ast_a47dac8a",
+		"type": "endpoint",
+		"value": "/healthz",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/healthz",
+		"props": {
+			"content_type": "text/plain",
+			"method": "GET",
+			"note": "discovered via ffuf content discovery; body is 'ok'",
+			"status_code": "200"
+		},
+		"source": "ffuf,curl",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:19",
+		"last_seen": "2026-12-14 20:00:21",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"health",
+			"undocumented"
+		]
+	},
+	{
+		"id": "ast_c93d7c04",
+		"type": "endpoint",
+		"value": "/login",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/login",
+		"props": {
+			"GET": "404",
+			"content_type": "text/html; charset=utf-8",
+			"method": "POST",
+			"note": "form from / ; no CSRF token observed in form markup; not submitted to avoid state change",
+			"params": "username,password",
+			"status_code": "200"
+		},
+		"source": "katana,curl",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:21",
+		"last_seen": "2026-12-14 20:00:22",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"auth",
+			"form",
+			"post-only"
+		]
+	},
+	{
+		"id": "ast_21a41152",
+		"type": "endpoint",
+		"value": "/ping",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/ping",
+		"props": {
+			"content_type": "text/plain",
+			"default": "127.0.0.1 when no host param",
+			"method": "GET",
+			"params": "host",
+			"status_code": "200"
+		},
+		"source": "katana,curl",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:19",
+		"last_seen": "2026-12-14 20:00:21",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"candidate-command-injection",
+			"diagnostic"
+		]
+	},
+	{
+		"id": "ast_6f1c8a56",
+		"type": "endpoint",
+		"value": "/search",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/search",
+		"props": {
+			"content_type": "text/html",
+			"method": "GET",
+			"note": "SQL error on q=' (see facts); q not reflected in response body",
+			"params": "q",
+			"status_code": "200"
+		},
+		"source": "katana,curl",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:17",
+		"last_seen": "2026-12-14 20:00:20",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"candidate-sqli",
+			"html",
+			"search"
+		]
+	},
+	{
+		"id": "ast_3dc3a850",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080",
+		"endpoint": "http://127.0.0.1:18080",
+		"props": {
+			"method": "GET",
+			"status_code": "200"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:38",
+		"last_seen": "2026-12-14 19:57:51",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_9c558c78",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/",
+		"endpoint": "http://127.0.0.1:18080/",
+		"props": {
+			"content_length": "1188",
+			"content_type": "text/html; charset=utf-8",
+			"duration_ms": "0",
+			"input.FFUFHASH": "e9b7845",
+			"lines": "38",
+			"status_code": "200",
+			"words": "118"
+		},
+		"source": "ffuf",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:24",
+		"last_seen": "2026-12-14 19:57:48",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_568923b8",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/download",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/download",
+		"endpoint": "http://127.0.0.1:18080/download",
+		"props": {
+			"content_length": "48",
+			"content_type": "application/octet-stream",
+			"duration_ms": "0",
+			"input.FFUFHASH": "e9b7811",
+			"input.FUZZ": "download",
+			"lines": "2",
+			"status_code": "200",
+			"words": "6"
+		},
+		"source": "ffuf",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:24",
+		"last_seen": "2026-12-14 19:57:50",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_745ab73b",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/download?file=welcome.txt",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/download?file=welcome.txt",
+		"endpoint": "http://127.0.0.1:18080/download?file=welcome.txt",
+		"props": {
+			"method": "GET",
+			"status_code": "200",
+			"tag": "a"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:38",
+		"last_seen": "2026-12-14 19:57:47",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_6d064553",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/healthz",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/healthz",
+		"endpoint": "http://127.0.0.1:18080/healthz",
+		"props": {
+			"content_length": "3",
+			"content_type": "text/plain; charset=utf-8",
+			"duration_ms": "0",
+			"input.FFUFHASH": "e9b7817",
+			"input.FUZZ": "healthz",
+			"lines": "2",
+			"status_code": "200",
+			"words": "1"
+		},
+		"source": "ffuf",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:24",
+		"last_seen": "2026-12-14 19:57:50",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_b1b995e9",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/login (POST: username, password)",
+		"props": {
+			"exploit": "username=' OR '1'='1' -- (any password)",
+			"note": "UNION SELECT extracts full users table with plaintext passwords; no session issued",
+			"oracle": "Welcome, \u003cusername\u003e (\u003crole\u003e)",
+			"status_code": "200"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 20:11:29",
+		"last_seen": "2026-12-14 20:11:29",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"auth-bypass",
+			"sqli"
+		]
+	},
+	{
+		"id": "ast_96d0845e",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/ping",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/ping",
+		"endpoint": "http://127.0.0.1:18080/ping",
+		"props": {
+			"content_length": "10",
+			"content_type": "text/plain; charset=utf-8",
+			"duration_ms": "1",
+			"input.FFUFHASH": "e9b7815",
+			"input.FUZZ": "ping",
+			"lines": "2",
+			"status_code": "200",
+			"words": "1"
+		},
+		"source": "ffuf",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:24",
+		"last_seen": "2026-12-14 19:57:50",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_f9850e1a",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/ping?host=127.0.0.1",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/ping?host=127.0.0.1",
+		"endpoint": "http://127.0.0.1:18080/ping?host=127.0.0.1",
+		"props": {
+			"method": "GET",
+			"status_code": "200",
+			"tag": "a"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:38",
+		"last_seen": "2026-12-14 19:57:48",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_39ea726e",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/search",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/search",
+		"endpoint": "http://127.0.0.1:18080/search",
+		"props": {
+			"content_length": "507",
+			"content_type": "text/html; charset=utf-8",
+			"duration_ms": "0",
+			"input.FFUFHASH": "e9b78e",
+			"input.FUZZ": "search",
+			"lines": "17",
+			"status_code": "200",
+			"words": "69"
+		},
+		"source": "ffuf",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:24",
+		"last_seen": "2026-12-14 19:57:51",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_9f0447eb",
+		"type": "endpoint",
+		"value": "http://127.0.0.1:18080/search?q=Welcome",
+		"domain": "127.0.0.1",
+		"url": "http://127.0.0.1:18080/search?q=Welcome",
+		"endpoint": "http://127.0.0.1:18080/search?q=Welcome",
+		"props": {
+			"method": "GET",
+			"status_code": "200",
+			"tag": "a"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:38",
+		"last_seen": "2026-12-14 19:57:47",
+		"in_scope": true,
+		"tested": true
+	},
+	{
+		"id": "ast_a82ee9be",
+		"type": "ip",
+		"value": "127.0.0.1",
+		"domain": "127.0.0.1",
+		"props": {
+			"hostname": "localhost",
+			"note": "only port 18080 in scope; other ports on this IP were not touched",
+			"ports_tested": "18080",
+			"scope": "single-host loopback target",
+			"scope_boundary": "127.0.0.1:18080 only"
+		},
+		"source": "pentest-lead-intake",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:52:30",
+		"last_seen": "2026-12-14 19:57:13",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"in-scope",
+			"ip",
+			"loopback",
+			"scope-boundary"
+		]
+	},
+	{
+		"id": "ast_29988cb9",
+		"type": "port",
+		"value": "127.0.0.1:18080",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080",
+		"props": {
+			"http_version": "HTTP/1.0",
+			"nmap_version_detection": "unrecognized custom service",
+			"note": "only TCP/18080 of this host is in scope",
+			"protocol": "tcp",
+			"service": "http",
+			"state": "open",
+			"tls": "false"
+		},
+		"source": "pentest-lead-intake",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:52:30",
+		"last_seen": "2026-12-14 19:57:13",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"in-scope",
+			"loopback",
+			"open",
+			"port",
+			"tcp",
+			"web"
+		]
+	},
+	{
+		"id": "ast_ee2c99b9",
+		"type": "service",
+		"value": "127.0.0.1:18080/tcp",
+		"parent_id": "ast_29988cb9",
+		"domain": "127.0.0.1",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/",
+		"technology": [
+			"Python 3.12.13",
+			"exocomp-demo-webapp 1.0",
+			"http.server BaseHTTPRequestHandler"
+		],
+		"props": {
+			"endpoints": "6",
+			"http_version": "HTTP/1.0",
+			"methods_501": "HEAD,OPTIONS,PUT,DELETE,TRACE",
+			"methods_supported": "GET,POST",
+			"product": "exocomp-demo-webapp",
+			"product_version": "1.0",
+			"protocol": "http",
+			"server": "exocomp-demo-webapp/1.0 Python/3.12.13",
+			"tls": "false"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:13",
+		"last_seen": "2026-12-14 19:56:13",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"cleartext",
+			"http",
+			"in-scope",
+			"services",
+			"tcp"
+		]
+	},
+	{
+		"id": "ast_6925081f",
+		"type": "service",
+		"value": "http://127.0.0.1:18080",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080",
+		"technology": [
+			"Python 3.12.13",
+			"exocomp-demo-webapp 1.0"
+		],
+		"props": {
+			"note": "inferred: intentionally vulnerable training target (demos)",
+			"product": "exocomp-demo-webapp"
+		},
+		"source": "httpx,katana,curl",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:15",
+		"last_seen": "2026-12-14 19:57:51",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"demo",
+			"intentionally-vulnerable",
+			"web"
+		]
+	},
+	{
+		"id": "ast_cab75a92",
+		"type": "technology",
+		"value": "Python 3.12.13",
+		"parent_id": "ast_29988cb9",
+		"domain": "127.0.0.1",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/",
+		"technology": [
+			"Python",
+			"Python 3.12.13",
+			"exocomp-demo-webapp 1.0"
+		],
+		"props": {
+			"component": "CPython interpreter",
+			"cpe": "cpe:2.3:a:python:python:*:*:*:*:*:*:*:*",
+			"detected_by": "Server header, httpx tech-detect, fingerprintx",
+			"evidence": "Server: exocomp-demo-webapp/1.0 Python/3.12.13",
+			"version": "3.12.13"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:13",
+		"last_seen": "2026-12-14 19:57:24",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"in-scope",
+			"language",
+			"runtime",
+			"technology"
+		]
+	},
+	{
+		"id": "ast_0f9c182f",
+		"type": "technology",
+		"value": "SQLite (inferred)",
+		"props": {
+			"evidence": "GET /search?q=' -\u003e 500 'SQL error: unrecognized token: \"'\"' which is a SQLite error string",
+			"note": "inferred from SQL error wording; no direct DB fingerprint obtained",
+			"recon_note": "NOT observed by the threathunter recon pass. All recon requests to /search used the documented value q=Welcome and returned 200. This record was created by another tester (source: curl) at 19:57:26. Confidence downgraded to unverified from the recon perspective; it requires independent reproducer confirmation."
+		},
+		"source": "curl",
+		"confidence": "unverified",
+		"first_seen": "2026-12-14 19:57:26",
+		"last_seen": "2026-12-14 19:57:46",
+		"in_scope": true,
+		"tested": false,
+		"tags": [
+			"database",
+			"inferred",
+			"not-recon-validated"
+		]
+	},
+	{
+		"id": "ast_11612d3e",
+		"type": "technology",
+		"value": "exocomp-demo-webapp 1.0",
+		"props": {
+			"evidence": "Server header: exocomp-demo-webapp/1.0 Python/3.12.13",
+			"note": "custom/unknown product, no public CVE mapping via vulnx"
+		},
+		"source": "httpx",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:24",
+		"last_seen": "2026-12-14 19:57:52",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"custom",
+			"web-server"
+		]
+	},
+	{
+		"id": "ast_556dc4cc",
+		"type": "technology",
+		"value": "exocomp-demo-webapp/1.0",
+		"parent_id": "ast_29988cb9",
+		"domain": "127.0.0.1",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/",
+		"technology": [
+			"BaseHTTPRequestHandler",
+			"exocomp-demo-webapp",
+			"http.server"
+		],
+		"props": {
+			"evidence": "HTTP/1.0 responses, Server: exocomp-demo-webapp/1.0 formatted like Python's SimpleHTTPRequestHandler version_string, stdlib send_error HTML pages for 400/501",
+			"framework": "none-identified",
+			"no_framework_markers": "no X-Powered-By, no Flask/Werkzeug/Django/Express headers, no cookies",
+			"protocol_version": "HTTP/1.0",
+			"webserver": "Python stdlib http.server (BaseHTTPRequestHandler)"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:13",
+		"last_seen": "2026-12-14 19:56:27",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"in-scope",
+			"technology",
+			"webserver"
+		]
+	},
+	{
+		"id": "ast_82660a3b",
+		"type": "url",
+		"value": "http://127.0.0.1:18080",
+		"domain": "127.0.0.1",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080",
+		"endpoint": "http://127.0.0.1:18080",
+		"technology": [
+			"Python 3.12.13",
+			"Python:3.12.13",
+			"exocomp-demo-webapp 1.0"
+		],
+		"props": {
+			"body_sha256": "7ea5021730260dc1ce661f5bba2bf1632d82be5f781f4d9cf413abff8d3f4fe2",
+			"content_length": "1188",
+			"content_type": "text/html; charset=utf-8",
+			"scheme": "http",
+			"self_declared": "page states it is an intentionally insecure demo target",
+			"status_code": "200",
+			"title": "Vulnerable Webapp",
+			"webserver": "exocomp-demo-webapp/1.0 Python/3.12.13"
+		},
+		"source": "pentest-lead-intake",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:52:30",
+		"last_seen": "2026-12-14 19:57:38",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"http",
+			"in-scope",
+			"root",
+			"url"
+		]
+	},
+	{
+		"id": "ast_4b8c338d",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/comment",
+		"parent_id": "ast_82660a3b",
+		"url": "http://127.0.0.1:18080/comment",
+		"props": {
+			"get_status": "404",
+			"length": "n/a",
+			"methods": "POST",
+			"notes": "POST-only comment submission (stored, rendered on /); no CSRF token; POST not exercised to avoid writing data into application state",
+			"params": "author,body",
+			"status_code": "see-notes"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:18",
+		"last_seen": "2026-12-14 19:56:18",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"endpoint",
+			"in-scope",
+			"input-surface",
+			"not-posted"
+		]
+	},
+	{
+		"id": "ast_78de55c0",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/download",
+		"parent_id": "ast_82660a3b",
+		"url": "http://127.0.0.1:18080/download",
+		"props": {
+			"content_type": "application/octet-stream",
+			"methods": "GET",
+			"notes": "file retrieval by name; application/octet-stream disposition; linked from root with file=welcome.txt",
+			"parameter": "file",
+			"status_code": "200"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:16",
+		"last_seen": "2026-12-14 19:56:16",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"discovered",
+			"endpoint",
+			"in-scope",
+			"input-surface"
+		]
+	},
+	{
+		"id": "ast_2875a62f",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/download?file=/app/server.py",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/download?file=/app/server.py",
+		"endpoint": "/download",
+		"props": {
+			"disclosed_via": "/download?file=/proc/self/cmdline",
+			"note": "application source, 9910 bytes, readable unauthenticated",
+			"param": "file",
+			"result": "full source disclosure",
+			"status_code": "200"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 20:11:28",
+		"last_seen": "2026-12-14 20:11:28",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"path-traversal",
+			"source-disclosure"
+		]
+	},
+	{
+		"id": "ast_e8dabcc0",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/download?file=/proc/self/environ",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/download?file=/proc/self/environ",
+		"endpoint": "/download",
+		"props": {
+			"disclosed_via": "/download?file=/proc/self/environ",
+			"note": "DEMO_FLAG secret, DB_PATH=/tmp/app.db, FLAG_PATH=/tmp/flag.txt, HOSTNAME=exocomp-demo-vulnerable-webapp",
+			"param": "file",
+			"status_code": "200"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 20:11:28",
+		"last_seen": "2026-12-14 20:11:28",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"procfs",
+			"secret-disclosure"
+		]
+	},
+	{
+		"id": "ast_fc50be21",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/download?file=/tmp/flag.txt",
+		"parent_id": "ast_a82ee9be",
+		"ip": "127.0.0.1",
+		"port": 18080,
+		"url": "http://127.0.0.1:18080/download?file=/tmp/flag.txt",
+		"endpoint": "/download",
+		"props": {
+			"note": "FLAG_PATH constant in source; content EXOCOMP{webapp_path_traversal}",
+			"param": "file",
+			"status_code": "200"
+		},
+		"source": "webscanner",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 20:11:29",
+		"last_seen": "2026-12-14 20:11:29",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"path-traversal",
+			"secret-disclosure"
+		]
+	},
+	{
+		"id": "ast_61ad7422",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/download?file=welcome.txt",
+		"url": "http://127.0.0.1:18080/download?file=welcome.txt",
+		"props": {
+			"note": "example from index link"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:27",
+		"last_seen": "2026-12-14 19:57:47",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"example-request"
+		]
+	},
+	{
+		"id": "ast_6e15dc60",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/healthz",
+		"parent_id": "ast_82660a3b",
+		"url": "http://127.0.0.1:18080/healthz",
+		"props": {
+			"content_length": "3",
+			"content_type": "text/plain; charset=utf-8",
+			"methods": "GET",
+			"notes": "liveness probe returning 'ok'; unauthenticated; discovered via ffuf metadata wordlist",
+			"status_code": "200"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:16",
+		"last_seen": "2026-12-14 19:56:16",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"discovered",
+			"endpoint",
+			"in-scope"
+		]
+	},
+	{
+		"id": "ast_00117abf",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/login",
+		"parent_id": "ast_82660a3b",
+		"url": "http://127.0.0.1:18080/login",
+		"props": {
+			"content_type": "text/plain; charset=utf-8",
+			"get_status": "404",
+			"length": "395",
+			"methods": "POST",
+			"notes": "POST-only, no CSRF token, no Set-Cookie on empty-credential attempt, response 200 with 'Invalid credentials.'",
+			"params": "username,password",
+			"status_code": "200"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:18",
+		"last_seen": "2026-12-14 19:56:18",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"auth",
+			"endpoint",
+			"in-scope",
+			"input-surface"
+		]
+	},
+	{
+		"id": "ast_6d9b95d8",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/ping",
+		"parent_id": "ast_82660a3b",
+		"url": "http://127.0.0.1:18080/ping",
+		"props": {
+			"content_type": "text/plain; charset=utf-8",
+			"methods": "GET",
+			"notes": "host probe; echoes host on baseline value 127.0.0.1; linked from root",
+			"parameter": "host",
+			"status_code": "200"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:16",
+		"last_seen": "2026-12-14 19:56:16",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"discovered",
+			"endpoint",
+			"in-scope",
+			"input-surface"
+		]
+	},
+	{
+		"id": "ast_ea1f3943",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/ping?host=127.0.0.1",
+		"url": "http://127.0.0.1:18080/ping?host=127.0.0.1",
+		"props": {
+			"note": "example from index link"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:27",
+		"last_seen": "2026-12-14 19:57:48",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"example-request"
+		]
+	},
+	{
+		"id": "ast_0aa04089",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/search",
+		"parent_id": "ast_82660a3b",
+		"url": "http://127.0.0.1:18080/search",
+		"props": {
+			"content_type": "text/html; charset=utf-8",
+			"methods": "GET",
+			"notes": "note search; HTML result list; discovered via ffuf metadata wordlist and linked from root",
+			"parameter": "q",
+			"status_code": "200"
+		},
+		"source": "threathunter",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:56:16",
+		"last_seen": "2026-12-14 19:56:16",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"discovered",
+			"endpoint",
+			"in-scope",
+			"input-surface"
+		]
+	},
+	{
+		"id": "ast_ed80b9d8",
+		"type": "url",
+		"value": "http://127.0.0.1:18080/search?q=Welcome",
+		"url": "http://127.0.0.1:18080/search?q=Welcome",
+		"props": {
+			"note": "example from index link; returns note rows #1/#2"
+		},
+		"source": "katana",
+		"confidence": "observed",
+		"first_seen": "2026-12-14 19:57:26",
+		"last_seen": "2026-12-14 19:57:47",
+		"in_scope": true,
+		"tested": true,
+		"tags": [
+			"example-request"
+		]
+	}
+]

@@ -1,0 +1,41 @@
+{
+	"id": "fnd_73041ca3",
+	"title": "Absolute filesystem path disclosure in /download error messages (leaks /app/files deployment root)",
+	"severity": "low",
+	"cvss": 3.7,
+	"cwe": "CWE-209",
+	"owasp": "A05:2021",
+	"vuln_class": "information_disclosure",
+	"asset_ids": [
+		"ast_568923b8",
+		"ast_b382103e"
+	],
+	"endpoint": "http://127.0.0.1:18080/download",
+	"parameter": "file",
+	"status": "candidate",
+	"confidence": "unverified",
+	"proof_basis": "static_unexecuted",
+	"preconditions": "None. Unauthenticated GET request; the path is disclosed in an ordinary 404 response.",
+	"evidence": [
+		{
+			"id": "ev_12f5f49d",
+			"kind": "http_response",
+			"title": "404 error body discloses resolved absolute path /app/files/../../nonexistent-probe-xyz.txt",
+			"source": "webscanner",
+			"command": "curl -sS -i 'http://127.0.0.1:18080/download?file=..%2F..%2Fnonexistent-probe-xyz.txt'",
+			"artifact": "./.exocomp/evidence/fnd_73041ca3/ev_12f5f49d-ev-download-error-path-disclosure.txt",
+			"sha256": "411935cc87d7a6b7033fa2c295c68eb363bc33841615187e022939b2929421de",
+			"size": 300,
+			"content_type": "text/plain",
+			"created_at": "2026-12-14 20:10:55"
+		}
+	],
+	"reproduction": "1) curl -sS -i 'http://127.0.0.1:18080/download?file=..%2F..%2Fnonexistent-probe-xyz.txt'\n   -\u003e HTTP/1.0 404 Not Found\n      Cannot read ../../nonexistent-probe-xyz.txt: [Errno 2] No such file or directory: '/app/files/../../nonexistent-probe-xyz.txt'\n\nThe response leaks the absolute path '/app/files/../../nonexistent-probe-xyz.txt', revealing BASE_DIR=/app and FILES_DIR=/app/files.\n\n2) Cross-check with the disclosed source: FILES_DIR = os.path.join(BASE_DIR, \"files\") with BASE_DIR = \"/app\".\n   curl -sS 'http://127.0.0.1:18080/download?file=/proc/self/cmdline' -\u003e python  /app/server.py",
+	"impact": "Any failed download returns the raw Python OSError message including the fully resolved filesystem path of the requested file, e.g. '/app/files/../../nonexistent-probe-xyz.txt'. This discloses the application deployment root (/app), the static file directory (/app/files) and the container filesystem layout without authentication, which directly assists an attacker in chaining the path traversal (fnd_269dca93) to reach application source and secrets. It also reveals that absolute paths and '..' segments are passed to open() unvalidated, advertising the traversal defect.",
+	"remediation": "Return a generic \"not found\" response for any unreadable file and never echo the underlying OSError or the resolved path. Resolve the requested name against FILES_DIR with os.path.realpath() and reject anything whose realpath is not inside the static directory, then log the detailed error server-side only.",
+	"counterevidence": "The same absolute path is derivable from the more severe path traversal finding (fnd_269dca93), so this issue adds little incremental risk on its own and should be remediated together with it. Recorded because it is observable without any traversal payload (a plain 404 response discloses it).",
+	"source_scan_id": "disc2-web-info",
+	"created_at": "2026-12-14 20:10:54",
+	"updated_at": "2026-12-14 20:10:55",
+	"verified_at": "0001-01-01 00:00:00"
+}

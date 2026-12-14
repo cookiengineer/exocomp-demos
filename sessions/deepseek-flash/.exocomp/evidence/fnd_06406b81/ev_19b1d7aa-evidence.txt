@@ -1,0 +1,21 @@
+$ go -C ./work/repro-1 test -count=1 ./findings/fnd_06406b81/...
+ok  	exocomp-repro/findings/fnd_06406b81	0.004s
+exit code: 0
+
+Verbose run assertion lines:
+  nuclei matcher reproduced: HSTS absent. headers present = [Content-Length Content-Type Date Server]
+  VERDICT: false_positive as a vulnerability finding - HSTS is inapplicable without TLS and the
+  header gaps are already verified under fnd_cc5b1b7c
+
+Observed: GET / -> 200, headers = Content-Length, Content-Type, Date, Server only.
+No Strict-Transport-Security header (the nuclei matcher), no other security header.
+
+Why this is NOT a standalone vulnerability:
+  - The matched condition (missing HSTS) is INAPPLICABLE to this service: there is no TLS
+    listener on 127.0.0.1:18080 (TLS handshake fails - see fnd_35d21755). HSTS is only
+    meaningful on HTTPS responses.
+  - The substantive header gaps (X-Content-Type-Options, CSP, X-Frame-Options, Referrer-Policy,
+    Permissions-Policy) are already covered and verified by fnd_cc5b1b7c.
+  - This entry is a raw nuclei info-severity template match (CVSS 0.0, no CWE/OWASP mapping)
+    with no additional information. It is recorded as false_positive *as a vulnerability
+    finding* (scanner duplicate), not as a denial of the observed header absence.

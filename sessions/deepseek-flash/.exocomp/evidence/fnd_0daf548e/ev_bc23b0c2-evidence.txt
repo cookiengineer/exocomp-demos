@@ -1,0 +1,20 @@
+$ go -C ./work/repro-1 test -count=1 ./findings/fnd_0daf548e/...
+ok  	exocomp-repro/findings/fnd_0daf548e	0.008s
+exit code: 0
+
+Verbose run assertion line:
+  fnd_0daf548e REPRODUCED: Server header discloses Python/3.12.13 on all 6 endpoints;
+  stdlib 501/400 error pages confirmed
+
+Observed:
+  Server: exocomp-demo-webapp/1.0 Python/3.12.13
+  present on GET /, /healthz, /search?q=Welcome, /download?file=welcome.txt,
+  /ping?host=127.0.0.1 and the 404 path /robots.txt (identical banner everywhere).
+
+  HEAD / -> "501 Unsupported method ('HEAD')" (stdlib http.server error path)
+  Raw malformed request line "GARBAGE-REQUEST-LINE exocomp" over TCP -> HTTP 400 stdlib page:
+    <!DOCTYPE HTML><html lang="en"> ... <h1>Error response</h1>
+    <p>Error code: 400</p>
+    <p>Message: Bad HTTP/0.9 request type ('GARBAGE-REQUEST-LINE').</p>
+    <p>Error code explanation: 400 - Bad request syntax or unsupported method.</p></body></html>
+  => the stdlib error page echoes the raw request token back to the client.
